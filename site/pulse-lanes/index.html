@@ -111,6 +111,10 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,11vw,64px);li
 .editor .overlay{z-index:3}
 .leadrow{display:flex;align-items:center;justify-content:center;gap:16px}
 .leadrow b{min-width:60px;text-align:center;font-variant-numeric:tabular-nums}
+.pausebot{position:absolute;right:max(12px, env(safe-area-inset-right, 0px));bottom:max(12px, env(safe-area-inset-bottom, 0px));z-index:3;
+  width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,0.35);background:rgba(20,15,34,0.55);display:flex;align-items:center;justify-content:center;gap:5px;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pausebot i{display:block;width:5px;height:18px;border-radius:2px;background:#fff}
 .trystop{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(16px, env(safe-area-inset-bottom, 0px)) + 8px);z-index:3;
   display:flex;align-items:center;gap:14px;padding:20px 38px;border-radius:999px;border:2px solid rgba(255,255,255,0.6);
   background:rgba(20,15,34,0.45);color:#fff;font:700 21px Rubik, system-ui, sans-serif;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -202,6 +206,13 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-b
 .sdiff button[aria-checked="true"]{background:var(--ink);color:var(--bg)}
 .sdiff button[data-sd=extreme][aria-checked=true]{background:var(--coral);color:#1a0705}
 .songrow .stylerow{order:6}
+.stools{flex-basis:100%;order:6;display:flex;gap:8px;align-items:center}
+.stools .stylerow{flex:1;min-width:0;padding:0 4px;order:0}
+.stools .rm{order:1}
+.stools .rm{width:44px;height:40px;flex:none}
+.stools:not(:has(.stylerow)){justify-content:flex-end}
+.rm.ren{font-size:19px}
+.fixedov{position:fixed;z-index:20}
 .skins{grid-template-columns:1fr 1fr}
 .notice{position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;margin:0;background:var(--amber);color:#1a1205;font-weight:500;border-radius:14px;padding:12px 16px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .styles{grid-template-columns:1fr 1fr}
@@ -383,6 +394,17 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-b
       </div>
 
 
+      <div id="renameOv" class="overlay fixedov" hidden>
+        <div class="card">
+          <h2>Song name</h2>
+          <input id="renName" class="ename" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="Song name">
+          <p id="renFile" class="hint" style="margin:0"></p>
+          <button id="renSave" class="btn primary">Save</button>
+          <button id="renReset" class="btn">Use the file name</button>
+          <button id="renCancel" class="linkbtn">Cancel</button>
+        </div>
+      </div>
+
       <p class="foot">On iPad and iPhone, tap the lanes at the bottom. iPhone tip: turn off silent mode to hear the music.</p>
     </div>
   </section>
@@ -398,6 +420,7 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-b
         <button id="pauseBtn" class="iconbtn" aria-label="Pause"></button>
       </div>
     </div>
+    <button id="pauseBtn2" class="pausebot" aria-label="Pause"><i></i><i></i></button>
     <button id="tryStop" class="trystop" hidden aria-label="Stop and go back to editing"><i></i>Back to editing</button>
     <div id="nextOv" class="overlay" hidden>
       <div class="card">
@@ -441,6 +464,7 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-b
         <span class="ediff" role="group" aria-label="Speed like the game">
           <button class="btn tog" data-ed="easy">Easy</button><button class="btn tog" data-ed="normal">Normal</button><button class="btn tog" data-ed="hard">Hard</button><button class="btn tog" data-ed="extreme">Extreme</button>
         </span>
+        <button id="eMark" class="btn">Mark</button>
         <button id="eSpd" class="btn">Speed edit</button>
         <button id="eZoomOut" class="btn" aria-label="Zoom out">−</button>
         <button id="eZoomIn" class="btn" aria-label="Zoom in">+</button>
@@ -1097,7 +1121,7 @@ function db(){
 }
 async function dbDo(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction(store,mode),st=tx.objectStore(store),r=fn(st);
   tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
-const meta=s=>({id:s.id,name:s.name,dur:s.dur,bpm:s.bpm,beats:s.beats,dp:s.dp,charts:s.charts,ver:s.ver,added:s.added,size:s.size,style:s.style,cloud:s.cloud});
+const meta=s=>({id:s.id,name:s.name,fname:s.fname,dur:s.dur,bpm:s.bpm,beats:s.beats,dp:s.dp,charts:s.charts,ver:s.ver,added:s.added,size:s.size,style:s.style,cloud:s.cloud});
 const styleOf=s=>STYLES[s.style]?s.style:STYLES[settings.style]?settings.style:'beat';
 const dbSave=async s=>{try{if(s.data)await dbDo('audio','readwrite',st=>st.put(s.data,s.id));await dbDo('songs','readwrite',st=>st.put(meta(s)))}catch(e){saved=false}};
 const dbDel=id=>Promise.all([dbDo('songs','readwrite',st=>st.delete(id)),dbDo('audio','readwrite',st=>st.delete(id))]).catch(()=>{});
@@ -1143,7 +1167,7 @@ async function cloudPump(){   // one transfer at a time: downloads first (so eve
       try{const ab=await songData(u),parts=[];
         for(let o=0;o<ab.byteLength;o+=PART){const txt=await b64(ab.slice(o,o+PART));
           parts.push((await cloud.assets.upload(new Blob([txt],{type:'text/plain'}),{type:'text/plain'})).id)}
-        await cloud.col.doc(cloudId(u.id)).set({sid:u.id,name:u.name,size:u.size||ab.byteLength,added:u.added||Date.now(),style:u.style||null,parts});
+        await cloud.col.doc(cloudId(u.id)).set({sid:u.id,name:u.name,fname:u.fname||u.name,size:u.size||ab.byteLength,added:u.added||Date.now(),style:u.style||null,parts});
         u.cloud={parts};await dbDo('songs','readwrite',st=>st.put(meta(u))).catch(()=>{});
       }catch(e){u.cloudErr=e&&e.code==='quota_or_state'?'Your account storage for this game is full':'Not saved to your account'}
       u.data=null;u.syncing=false;renderMine();continue}
@@ -1160,7 +1184,7 @@ async function initCloud(tries=0){
       const s=mine.find(x=>x.id===sid);
       if(ch.type==='removed'){   // removed on another device
         if(s&&s.cloud&&s.status!=='busy'&&s.status!=='downloading'){mine.splice(mine.indexOf(s),1);dbDel(s.id)}continue}
-      if(!s)mine.push({id:sid,name:c.name,kind:'file',size:c.size,added:c.added,style:c.style||undefined,cloud:{parts:c.parts},status:'cloud'});
+      if(!s)mine.push({id:sid,name:c.name,fname:c.fname||c.name,kind:'file',size:c.size,added:c.added,style:c.style||undefined,cloud:{parts:c.parts},status:'cloud'});
       if(Array.isArray(c.charts))store.set(chartsKey(sid),c.charts);
       if(s){s.cloud={parts:c.parts};
         if((c.style||undefined)!==s.style){s.style=c.style||undefined;if(s.status==='ready')dbDo('songs','readwrite',st=>st.put(meta(s))).catch(()=>{})}}
@@ -1183,7 +1207,7 @@ function addFiles(files){
   for(const f of list){
     const id=`file:${f.name}:${f.size}`;
     if(mine.some(s=>s.id===id))continue;
-    mine.push({id,name:f.name.replace(/\.[^.]+$/,''),kind:'file',file:f,size:f.size,status:'queued',progress:0,added:Date.now()});added++;
+    {const fn=f.name.replace(/\.[^.]+$/,'');mine.push({id,name:fn,fname:fn,kind:'file',file:f,size:f.size,status:'queued',progress:0,added:Date.now()})}added++;
   }
   const skipped=files.length-list.length-chartFiles.length;
   if(chartFiles.length)importChartFiles(chartFiles);   // chart files that sit next to the songs come in with them
@@ -1192,7 +1216,7 @@ function addFiles(files){
   renderMine();pump();keepForGood();
 }
 /* chart files: "<song name>.pulse.json" next to the song file */
-const chartFileName=s=>`${s.name}.pulse.json`;
+const chartFileName=s=>`${s.fname||s.name}.pulse.json`;
 const baseOfChartFile=n=>n.replace(/\.pulse\.json$/i,'').replace(/\.json$/i,'');
 async function importChartFiles(files){
   let songs=0,charts=0;const missing=[];
@@ -1200,7 +1224,7 @@ async function importChartFiles(files){
     let data;try{data=JSON.parse(await f.text())}catch(e){continue}
     if(!data||data.format!=='pulse-lanes-charts'||!Array.isArray(data.charts))continue;
     const base=baseOfChartFile(f.name).toLowerCase(),want=String(data.song||'').toLowerCase();
-    const s=mine.find(x=>x.name.toLowerCase()===base)||mine.find(x=>x.name.toLowerCase()===want)||SONGS.find(x=>x.name.toLowerCase()===base||x.name.toLowerCase()===want);
+    const s=mine.find(x=>(x.fname||'').toLowerCase()===base||x.name.toLowerCase()===base)||mine.find(x=>x.name.toLowerCase()===want||(x.fname||'').toLowerCase()===want)||SONGS.find(x=>x.name.toLowerCase()===base||x.name.toLowerCase()===want);
     if(!s){missing.push(f.name);continue}
     const L=myCharts(s);let n=0;
     for(const c of data.charts){if(!c||!Array.isArray(c.notes)||!c.notes.length)continue;
@@ -1255,7 +1279,7 @@ async function loadMine(){
     for(const r of (rows||[]).sort((a,b)=>a.added-b.added)){
       if(mine.some(s=>s.id===r.id))continue;
       const ok=r.ver===ANALYSIS_VER&&r.charts;
-      mine.push(Object.assign({kind:'file'},r,{status:ok?'ready':'queued'}));
+      mine.push(Object.assign({kind:'file'},r,{fname:r.fname||r.name,status:ok?'ready':'queued'}));
     }
     renderMine();pump();if(mine.length)keepForGood();
   }catch(e){saved=false}
@@ -1294,15 +1318,18 @@ function songCard(s){
     dr.innerHTML=Object.entries(DIFFS).map(([k,v])=>`<button role="radio" data-sd="${k}" aria-checked="${k===cur}">${v.label}</button>`).join('');
     dr.onclick=e=>{const b=e.target.closest('[data-sd]');if(!b)return;settings.songDiff=Object.assign({},settings.songDiff,{[s.id]:b.dataset.sd});saveSettings();renderMenu()};
     li.appendChild(dr)}
+  let tools=null;
+  if(s.kind==='file'){tools=document.createElement('div');tools.className='stools';li.appendChild(tools)}
+  if(s.kind==='file'&&ready){const r=document.createElement('button');r.className='rm ren';r.setAttribute('aria-label','Rename '+s.name);r.textContent='✎';r.onclick=()=>openRename(s);tools.appendChild(r)}
   if(s.kind==='file'){const x=document.createElement('button');x.className='rm';x.setAttribute('aria-label','Remove '+s.name);x.textContent='×';
-    x.disabled=s.status==='busy';x.onclick=()=>removeSong(s.id);li.appendChild(x);
+    x.disabled=s.status==='busy';x.onclick=()=>removeSong(s.id);tools.appendChild(x);
     if(s.status==='ready'){   // this song's own note style
       const lab=document.createElement('label');lab.className='stylerow';lab.textContent='Notes follow ';
       const sel=document.createElement('select');sel.id='style-'+s.id;
       sel.innerHTML=`<option value="">Default (${settings.style==='custom'?'my latest chart':STYLES[settings.style]||STYLES.beat})</option>`+Object.entries(STYLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+chartOptions(s);
       sel.value=STYLES[s.style]||(s.style&&s.style.startsWith('custom:')&&pickedChart(s))?s.style:'';
       sel.onchange=()=>{s.style=sel.value||undefined;dbDo('songs','readwrite',st=>st.put(meta(s))).catch(()=>{});cloudStyle(s);renderMine()};
-      lab.appendChild(sel);li.appendChild(lab)}}
+      lab.appendChild(sel);tools.prepend(lab)}}
   if(s.kind==='synth'&&myCharts(s).length){   // a built-in track you made your own charts for
     const lab=document.createElement('label');lab.className='stylerow';lab.textContent='Notes follow ';
     const sel=document.createElement('select');sel.id='style-'+s.id;
@@ -1312,6 +1339,14 @@ function songCard(s){
     lab.appendChild(sel);li.appendChild(lab)}
   return li;
 }
+// ---- rename one of your songs (the file name is the default) ----
+let renSong=null;
+function openRename(s){renSong=s;$('#renName').value=s.name;$('#renFile').textContent=`File: ${s.fname||s.name}`;
+  $('#renReset').hidden=!s.fname||s.name===s.fname;$('#renameOv').hidden=false;setTimeout(()=>{try{$('#renName').focus();$('#renName').select()}catch(e){}},50)}
+function doRename(v){const s=renSong;if(!s)return;v=(v||'').trim().slice(0,60)||s.fname||s.name;
+  s.name=v;dbDo('songs','readwrite',st=>st.put(meta(s))).catch(()=>{});
+  if(cloud.on&&s.cloud)cloud.col.doc(cloudId(s.id)).update({name:v}).catch(()=>{});
+  $('#renameOv').hidden=true;renSong=null;renderMenu()}
 function renderMine(){
   const ul=$('#mySongs');ul.innerHTML='';
   mine.forEach(s=>ul.appendChild(songCard(s)));
@@ -1369,6 +1404,10 @@ function renderMenu(){
   $('#panelBuilt').hidden=tab!=='built';$('#panelMine').hidden=tab!=='mine';$('#panelSettings').hidden=tab!=='settings';
 }
 const setStatus=t=>{$('#ustatus').textContent=t};
+$('#renSave').onclick=()=>doRename($('#renName').value);
+$('#renReset').onclick=()=>doRename(renSong&&renSong.fname);
+$('#renCancel').onclick=()=>{$('#renameOv').hidden=true;renSong=null};
+$('#renName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doRename(e.target.value)}else if(e.key==='Escape')$('#renCancel').click()});
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{settings.tab=b.dataset.tab;saveSettings();renderMenu()});
 const vol=$('#vol'),off=$('#off');
 // the offset is kept in ms but shown in pixels, on the same scale as the timing check on this device
@@ -1456,7 +1495,7 @@ async function openEditor(song){
   else{beats=song.beats;dp=song.dp;orig=song.charts[styleOf(song)][songDiff(song)]}
   E={song,buf,g,dur:buf?buf.duration:g.dur,beats,dp,orig:orig.map(cp),peaks:buf?peaksOf(buf):eventPeaks(g),
      notes:[],sels:new Set(),range:null,clip:E&&E.clip||null,undo:[],playing:false,pos:0,speed:1,snap:4,view:settings.edDiff&&DIFFS[settings.edDiff]?DIFFS[settings.edDiff].approach:3,click:false,selMode:false,
-     dirty:false,src:null,rec:{},a:null,b:null,cid:null,name:'',lead:0,off:0,sp:[]};
+     dirty:false,src:null,rec:{},a:null,b:null,cid:null,name:'',lead:0,off:0,sp:[],marks:[]};
   $('#eSong').textContent=song.name;
   const box=$('#eCharts');box.innerHTML='';   // one button per saved chart
   for(const c of myCharts(song)){const b=document.createElement('button');b.className='btn primary';b.textContent=`Continue "${c.name}"`;b.onclick=()=>edBegin('continue',c.id);box.appendChild(b)}
@@ -1468,7 +1507,7 @@ const cp=n=>{const o={t:n.t,lane:n.lane};if(n.end)o.end=n.end;if(n.swipe){o.swip
 function nextName(s){let k=1;for(const c of myCharts(s)){const m=/^Chart (\d+)$/.exec(c.name);if(m)k=Math.max(k,+m[1]+1);else k=Math.max(k,myCharts(s).length+1)}return 'Chart '+k}
 function edBegin(kind,cid){
   const saved=cid?chartById(E.song,cid):null;
-  if(saved){E.notes=saved.notes.map(cp);E.a=saved.a??null;E.b=saved.b??null;E.lead=saved.lead||0;E.off=saved.off||0;E.sp=(saved.sp||[]).map(p=>({t:p.t,k:p.k}));E.cid=saved.id;E.name=saved.name;E.dirty=false}
+  if(saved){E.notes=saved.notes.map(cp);E.a=saved.a??null;E.b=saved.b??null;E.lead=saved.lead||0;E.off=saved.off||0;E.sp=(saved.sp||[]).map(p=>({t:p.t,k:p.k}));E.marks=(saved.marks||[]).map(m=>({t:m.t}));E.cid=saved.id;E.name=saved.name;E.dirty=false}
   else{E.notes=kind==='song'?E.orig.map(cp):[];E.off=0;E.cid=null;E.name=nextName(E.song);E.dirty=true}
   $('#eName').value=E.name;
   E.pos=E.a!=null?E.a:-E.lead;$('#eStart').hidden=true;edUI();
@@ -1495,6 +1534,11 @@ function edPlay(){if(!E)return;if(E.playing)return edPause();audio();
   tick();E.timer=setInterval(tick,25);edUI()}
 function edStop(){E.playing=false;clearInterval(E.timer);const s=E.src;E.src=null;if(s)try{s.stop()}catch(e){}
   const b=E.bus;E.bus=null;if(b){try{b.gain.setValueAtTime(b.gain.value,AC.currentTime);b.gain.linearRampToValueAtTime(0,AC.currentTime+0.05)}catch(e){}setTimeout(()=>{try{b.disconnect()}catch(e){}},150)}}
+// marks: points in time you want to come back to; tapping a mark again removes it
+function toggleMark(t,byPixels){const g=E.geo,tol=byPixels&&g?12/g.pps:0.25;
+  const i=E.marks.findIndex(m=>Math.abs(m.t-t)<=tol);
+  if(i>=0)E.marks.splice(i,1);else{E.marks.push({t:+Math.max(-E.lead,Math.min(E.dur,t)).toFixed(3)});E.marks.sort((a,b)=>a.t-b.t)}
+  E.dirty=true;edUI()}
 function edPause(){if(!E||!E.playing)return;E.pos=edNow();edStop();edUI()}
 function edSeek(t){const was=E.playing;if(was)edPause();E.pos=Math.max(-E.lead,Math.min(E.dur,t));if(was)edPlay();edUI()}
 function edBeatLen(t){const B=E.beats;if(B.length<2)return 0.5;let i=B.findIndex(b=>b>t);if(i<1)i=1;i=Math.min(i,B.length-1);return B[i]-B[i-1]||0.5}
@@ -1571,6 +1615,7 @@ function edSave(asNew){
   E.name=c.name=(E.name&&!asNew?E.name:c.name);c.notes=notes;delete c.a;delete c.b;
   if(E.a!=null)c.a=+E.a.toFixed(3);if(E.b!=null)c.b=+E.b.toFixed(3);delete c.lead;if(E.lead)c.lead=E.lead;
   delete c.off;if(E.off)c.off=E.off;
+  delete c.marks;if(E.marks.length)c.marks=E.marks.map(m=>({t:m.t}));
   delete c.sp;if(E.sp.length)c.sp=E.sp.map(p=>({t:+p.t.toFixed(3),k:p.k})).sort((a,b)=>a.t-b.t);   // the timing offset the notes were built with
   saveMyCharts(E.song,L);E.dirty=false;$('#eName').value=E.name;edUI();
   notice(`Saved as "${c.name}". To play it, choose it under Notes follow in the song's row.`,6000);
@@ -1603,7 +1648,7 @@ function edDraw(){
   const W=ecw,H=ech,t=edNow()-(E.playing?(settings.offset-(E.off||0))/1000:0),c=ex,star=settings.skin==='star',TH=songColor(E.song);
   const top=$('.etop').offsetHeight+8,bottom=$('#ebar').offsetHeight;
   const hitY=Math.min(star?H-Math.max(170,H*0.27):H-Math.max(160,H*0.26),H-bottom-34),edD=edDiffOn(),pps=edD?gamePps(H,star,DIFFS[edD].approach):Math.max(30,(hitY-top)/E.view);
-  const LW=Math.min((W-80)/3,star?260:280),x0=W/2-1.5*LW+18,gap=star?8:0;
+  const LW=Math.min((W-110)/3,star?260:280),x0=W/2-1.5*LW+4,gap=star?8:0;
   const th=star?Math.max(22,Math.min(LW*0.62,pps*0.22,(LW-gap-10)*0.9)):Math.max(18,Math.min(58,LW*0.3,pps*0.14));
   E.geo={x0,LW,hitY,pps,th};
   const yOf=tt=>hitY-(tt-t)*pps,t0=t-(H-hitY)/pps,t1=t+hitY/pps;
@@ -1628,6 +1673,14 @@ function edDraw(){
     c.fillText('MUSIC STARTS',x0-30,y0-6);c.fillStyle=star?'rgba(255,255,255,0.7)':'rgba(220,210,255,0.6)';
     c.font='700 15px Rubik, system-ui';c.textAlign='center';c.fillText(`${E.lead} s of silence`,x0+1.5*LW,(Math.max(0,y0)+Math.min(H,y1,hitY))/2);c.textAlign='left';
     if(B.length>1){const st0=B[1]-B[0];for(let k=1;B[0]-k*st0>=-E.lead-0.001;k++){const y=yOf(B[0]-k*st0);if(y>H+5)break;c.fillStyle=`rgba(${ink},0.12)`;c.fillRect(x0,Math.round(y),3*LW,1)}}}
+  {const zx=x0+3*LW+6,zw=W-zx;   // right of the lanes: tap = play / pause, drag = scroll
+    if(zw>=24){c.save();c.globalAlpha=0.5;c.fillStyle='rgba(255,255,255,0.05)';c.fillRect(zx,top,zw,hitY-top+30);
+      const cxm=zx+zw/2,cym=(top+hitY)/2;c.fillStyle='#f4effc';
+      if(E.playing){c.fillRect(cxm-7,cym-10,5,20);c.fillRect(cxm+2,cym-10,5,20)}else{c.beginPath();c.moveTo(cxm-6,cym-11);c.lineTo(cxm+9,cym);c.lineTo(cxm-6,cym+11);c.closePath();c.fill()}
+      c.restore()}}
+  for(const m of E.marks){if(m.t<t0-0.5||m.t>t1+0.5)continue;const y=Math.round(yOf(m.t));   // your marks
+    c.save();c.setLineDash([10,6]);c.lineWidth=2;c.strokeStyle='#ff9f40';c.beginPath();c.moveTo(x0-30,y+0.5);c.lineTo(x0+3*LW,y+0.5);c.stroke();c.restore();
+    c.fillStyle='#ff9f40';c.beginPath();c.moveTo(x0-34,y-9);c.lineTo(x0-16,y);c.lineTo(x0-34,y+9);c.closePath();c.fill()}
   for(const sp of E.sp){if(sp.t<t0-0.5||sp.t>t1+0.5)continue;const y=Math.round(yOf(sp.t));
     const grab=E.drag&&E.drag.sp===sp;c.fillStyle='#29b8ff';c.fillRect(x0-40,y-(grab?2:1),3*LW+40,grab?4:3);
     rr2(c,x0-44,y-9,30,18,9);c.fill();c.fillStyle='#07131f';c.font='700 10px Rubik, system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('⇕',x0-29,y+1);
@@ -1685,7 +1738,12 @@ ecv.addEventListener('pointerdown',e=>{e.preventDefault();if(!E||!$('#eStart').h
   const r=ecv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=E.geo;if(!g)return;
   const inL=x>=g.x0&&x<=g.x0+3*g.LW,lane=Math.max(0,Math.min(2,Math.floor((x-g.x0)/g.LW)));
   try{ecv.setPointerCapture(e.pointerId)}catch(_){}
+  if(x>g.x0+3*g.LW+4){E.drag={id:e.pointerId,x0:x,y0:y,moved:false,zone:'right',startPos:E.playing?edNow():E.pos};return}
+  const nearSp=E.sp.some(p=>Math.abs(g.hitY-(p.t-(E.playing?edNow():E.pos))*g.pps-y)<=12);
+  if(x<g.x0-2&&!(x>=g.x0-44&&nearSp)){E.drag={id:e.pointerId,x0:x,y0:y,moved:false,zone:'left',startPos:E.pos,playing:E.playing,
+    tAt:E.playing?edTapT():E.pos+(g.hitY-y)/g.pps};if(E.playing)return}
   if(E.playing){if(inL)edRecDown(lane,'p'+e.pointerId);return}
+  if(E.drag&&E.drag.zone==='left')return;
   const hit=inL?edHit(x,y):null,multi=E.selMode||e.shiftKey||e.metaKey||e.ctrlKey,tAt=E.pos+(g.hitY-y)/g.pps;
   const sp=(!hit||x<g.x0)&&x>=g.x0-44&&x<=g.x0+3*g.LW+10?E.sp.find(p=>Math.abs(g.hitY-(p.t-E.pos)*g.pps-y)<=12):null;
   if(sp){E.drag={id:e.pointerId,x0:x,y0:y,moved:false,sp,spT:sp.t};edUI();return}
@@ -1697,7 +1755,8 @@ ecv.addEventListener('pointerdown',e=>{e.preventDefault();if(!E||!$('#eStart').h
 ecv.addEventListener('pointermove',e=>{const d=E&&E.drag;if(!d||d.id!==e.pointerId)return;
   const r=ecv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=E.geo;
   if(!d.moved&&Math.hypot(x-d.x0,y-d.y0)<7)return;
-  if(!d.moved){d.moved=true;if(d.note)edSnapshot()}
+  if(!d.moved){d.moved=true;if(d.note)edSnapshot();if(d.zone==='right'&&E.playing){edPause();d.startPos=E.pos}}
+  if(d.zone){if(d.zone==='left'&&d.playing)return;E.pos=Math.max(-E.lead,Math.min(E.dur,d.startPos+(y-d.y0)/g.pps));edUI();return}
   if(d.sp){d.sp.t=Math.max(-E.lead,Math.min(E.dur,+snapT(d.spT+(d.y0-y)/g.pps).toFixed(3)));E.sp.sort((a,b)=>a.t-b.t);E.dirty=true;edUI();return}
   if(d.note){const p=d.group.find(q=>q.n===d.note),dt=snapT(p.t+(d.y0-y)/g.pps)-p.t,dl=Math.floor((x-g.x0)/g.LW)-Math.floor((d.x0-g.x0)/g.LW);
     for(const q of d.group){q.n.t=Math.max(0,q.t+dt);q.n.lane=Math.max(0,Math.min(2,q.lane+dl));if(q.end)q.n.end=q.end+dt}}
@@ -1705,6 +1764,8 @@ ecv.addEventListener('pointermove',e=>{const d=E&&E.drag;if(!d||d.id!==e.pointer
   else E.pos=Math.max(0,Math.min(E.dur,d.startPos+(y-d.y0)/g.pps))});
 const edUp=e=>{if(!E)return;if(E.rec['p'+e.pointerId]){edRecUp('p'+e.pointerId);return}
   const d=E.drag;if(!d||d.id!==e.pointerId)return;E.drag=null;
+  if(d.zone==='right'){if(!d.moved)edPlay();edUI();return}
+  if(d.zone==='left'){if(!d.moved||d.playing)toggleMark(d.tAt,!d.playing);edUI();return}
   if(d.sp){if(!d.moved)openSpd(d.sp.t);else{E.sp=E.sp.filter(p=>p===d.sp||Math.abs(p.t-d.sp.t)>=0.05);edUI()}return}
   if(d.moved){if(d.note)edDone();
     else if(d.box){const a=snapT(Math.min(d.ra,d.rb)),b=snapT(Math.max(d.ra,d.rb));
@@ -1724,6 +1785,7 @@ document.addEventListener('keydown',e=>{
   if(mod&&e.code==='KeyV'){e.preventDefault();edPaste();return}
   if(mod&&e.code==='KeyA'){e.preventDefault();E.range=null;E.sels=new Set(E.notes);edUI();return}
   if(e.code==='Escape'){selectOnly(null);return}
+  if(e.code==='KeyM'&&!mod){e.preventDefault();toggleMark(E.playing?edTapT():E.pos,false);return}
   if(e.code==='Delete'||e.code==='Backspace'){e.preventDefault();edDelete();return}
   if(e.code in KEYS){e.preventDefault();if(e.repeat)return;const l=KEYS[e.code];
     if(E.playing)edRecDown(l,'k'+e.code);else selectOnly(edAdd(snapT(E.pos),l));return}
@@ -1762,6 +1824,7 @@ $('#eSpdList').addEventListener('click',e=>{const b=e.target.closest('[data-k]')
   E.sp=E.sp.filter(p=>Math.abs(p.t-spdAt)>=0.3);E.sp.push({t:spdAt,k:+b.dataset.k});E.sp.sort((a,b)=>a.t-b.t);
   E.dirty=true;$('#eSpdOv').hidden=true;edUI()});
 on('eSpdDel',()=>{E.sp=E.sp.filter(p=>Math.abs(p.t-spdAt)>=0.3);E.dirty=true;$('#eSpdOv').hidden=true;edUI()});
+on('eMark',()=>toggleMark(E.playing?edTapT():E.pos,false));
 on('eSpdClose',()=>{$('#eSpdOv').hidden=true});on('eSelMode',()=>{E.selMode=!E.selMode;edUI()});
 on('eUndo',edUndo);on('eDel',edDelete);on('eHoldM',()=>edHold(-1));on('eHoldP',()=>edHold(1));
 on('eMirror',()=>edLanes(l=>2-l));on('eRotate',()=>edLanes(l=>(l+1)%3));
@@ -1898,7 +1961,7 @@ function startRun(song,ov){
   S.trial=!!(ov&&edReturn);S.from=from;S.lead=lead;
   if(S.trial)trialLean={sum:0,n:0,song:song.id};
   S.spd=makeSpeedMap(sp);S.kInv=S.spd?1/S.spd.kmin:1;
-  S.offset=settings.offset-(ov&&ov.notes?(ov.off||0):0);$('#tryStop').hidden=!S.trial;
+  S.offset=settings.offset-(ov&&ov.notes?(ov.off||0):0);$('#tryStop').hidden=!S.trial;$('#pauseBtn2').hidden=S.trial;
   if(song.kind==='file'){const s=ac.createBufferSource();s.buffer=song.buffer;s.connect(out);s.start(start+lead,from,dur-lead+0.5);S.src=s}
   else{schedule();S.timer=setInterval(schedule,30)}
   $('#hSong').textContent=song.name;$('#hDiff').textContent=D.label;$('#hScore').textContent='0';$('#hMult').textContent='×1';
@@ -1990,10 +2053,16 @@ function update(t){
 }
 function frame(){
   if(!S)return;S.raf=requestAnimationFrame(frame);
+  if(S.cdEnd&&performance.now()>=S.cdEnd&&AC.state==='running')resumeFrom(S.cdR);
   const t=S.paused?S.pt:songTime();
   if(!S.paused)update(t);
   if(!S)return;
   draw(t);drawAcc();
+  if(S.cdEnd){const left=Math.max(0,S.cdEnd-performance.now())/1000,n=Math.max(1,Math.ceil(left)),f=left-Math.floor(left);
+    cx.save();cx.fillStyle='rgba(10,7,18,0.35)';cx.fillRect(0,0,cw,ch);
+    cx.globalAlpha=0.35+0.65*Math.min(1,f*1.6);cx.font=`400 ${Math.round(Math.min(cw,ch)*0.28)}px Bungee, Impact, sans-serif`;
+    cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=8;cx.strokeStyle='rgba(20,15,34,0.8)';cx.strokeText(String(n),cw/2,ch*0.42);
+    cx.fillStyle='#ffffff';cx.fillText(String(n),cw/2,ch*0.42);cx.restore()}
   $('#hScore').textContent=S.score.toLocaleString();$('#hMult').textContent='×'+mult();
   $('#progBar').style.width=Math.max(0,Math.min(100,t/S.dur*100))+'%';
 }
@@ -2325,11 +2394,27 @@ document.addEventListener('keydown',e=>{if(!CAL||$('#calib').hidden)return;
   if(e.code in KEYS||e.code==='Space'){e.preventDefault();if(!e.repeat)calTap()}});
 
 /* pause */
-function pause(){if(!S||S.paused||S.over)return;S.pt=songTime();S.paused=true;AC.suspend();$('#pauseOv').hidden=false}
-function resume(){if(!S||!S.paused)return;S.down=[0,0,0];
+function pause(){if(!S||S.paused||S.over||S.cdEnd)return;S.pt=songTime();S.paused=true;AC.suspend();$('#pauseOv').hidden=false}
+const RESUME_BACK=1,COUNT_FROM=3;
+function resume(){if(!S||!S.paused||S.cdEnd)return;S.down=[0,0,0];
   for(let l=0;l<3;l++){const h=S.holding[l];if(h)finishHold(h,false)}
-  AC.resume().then(()=>{if(S){S.paused=false}});$('#pauseOv').hidden=true}
-$('#pauseBtn').onclick=pause;
+  const lat=(AC.outputLatency||0)+(S.offset??settings.offset)/1000;
+  const raw=S.pt+lat,R=Math.max(-(S.D.approach+1),raw-RESUME_BACK);   // music time to start again from
+  S.cdR=R;S.pt=R-lat;S.cdEnd=performance.now()+COUNT_FROM*1000;   // the picture waits one second earlier while counting down
+  $('#pauseOv').hidden=true;AC.resume();
+}
+function resumeFrom(R){   // restart the sound at music time R, on a fresh bus so nothing scheduled before the pause plays
+  const old=S.bus;try{old.gain.setValueAtTime(0,AC.currentTime)}catch(e){}setTimeout(()=>{try{old.disconnect()}catch(e){}},100);
+  if(S.src){try{S.src.stop()}catch(e){}S.src=null}
+  out=AC.createGain();out.connect(master);S.bus=out;
+  S.start=AC.currentTime+0.06-R;
+  if(S.song.kind==='file'){const L=S.lead||0,at=Math.max(R,L),src=AC.createBufferSource();src.buffer=S.song.buffer;src.connect(out);
+    if(S.dur-at>0){src.start(S.start+at,(S.from||0)+(at-L),S.dur-at+0.5);S.src=src}}
+  else{S.ei=0;while(S.ei<S.events.length&&S.events[S.ei].t<R-0.005)S.ei++;schedule()}
+  S.cdEnd=0;S.paused=false;
+}
+$('#pauseBtn').onclick=pause;$('#pauseBtn2').onclick=pause;
+['pointerdown','touchstart'].forEach(ev=>$('#pauseBtn2').addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
 $('#resumeBtn').onclick=resume;
 $('#restartBtn').onclick=()=>{const s=lastSong;stopRun();startRun(s)};   // restarts this song; the playlist carries on after it
 function trialBackTo(){if(S&&E&&S.trial){const songAt=S.from+Math.max(0,songTime())-S.lead;E.backTo=Math.max(-E.lead,Math.min(E.dur,songAt-2))}}
@@ -2404,7 +2489,7 @@ document.addEventListener('keydown',e=>{
 renderKeys();
 document.addEventListener('keydown',e=>{
   if($('#play').hidden||!S)return;
-  if(e.code==='Escape'||e.code==='KeyP'){S.paused?resume():pause();e.preventDefault();return}
+  if(e.code==='Escape'||e.code==='KeyP'){if(S.cdEnd){e.preventDefault();return}S.paused?resume():pause();e.preventDefault();return}
   if(!(e.code in KEYS))return;e.preventDefault();
   if(e.repeat||held.has(e.code))return;
   held.add(e.code);press(KEYS[e.code])});
