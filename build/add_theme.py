@@ -8,6 +8,7 @@ PAGES = {
     'index': ('both', 'dark'), 'admin': ('both', 'dark'),     # (native, default when the player has not chosen)
     'breakout': ('both', None), 'boom': ('both', None), 'puzzle': ('both', None),
     'blocks': ('dark', None), 'snake': ('dark', None), 'pulse-lanes': ('dark', None), 'wow': ('dark', None),
+    'backgammon': ('both', 'dark'),
     'wonders-dice': ('light', None), 'architects': ('light', None),
 }
 # where the home and light/dark buttons sit (dock: the game's own top bar, first one on screen), and which indicators
@@ -22,7 +23,8 @@ LAYOUT = {
     'puzzle': {'dock': '#hdr', 'bars': [{'bar': '#hdr', 'shrink': '.stat'}]},
 }
 # pages whose title sits where the home and light/dark buttons float
-FIX = {'snake': 'header .stat b{white-space:nowrap}',
+FIX = {'backgammon': '@media (orientation:landscape){.board{width:min(calc(100vw - 120px),calc((100dvh - 8px) * 1170 / 800))!important}#ofkTheme{left:calc(env(safe-area-inset-left,0px) + 8px)!important;top:calc(env(safe-area-inset-top,0px) + 56px)!important}}',
+       'snake': 'header .stat b{white-space:nowrap}',
        'puzzle': '#setup{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}',
        'pulse-lanes': '#menu .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 64px)}.hudl{padding-left:96px}.etop{padding-left:calc(max(12px,env(safe-area-inset-left,0px)) + 100px)!important}'}
 for page, (native, default) in PAGES.items():

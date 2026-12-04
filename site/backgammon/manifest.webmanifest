@@ -1,0 +1,33 @@
+{
+ "name": "שש בש",
+ "short_name": "שש בש",
+ "lang": "he",
+ "dir": "rtl",
+ "start_url": "/backgammon/",
+ "scope": "/backgammon/",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "background_color": "#1a120c",
+ "theme_color": "#1a120c",
+ "icons": [
+  {
+   "src": "/icons/backgammon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/backgammon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/backgammon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

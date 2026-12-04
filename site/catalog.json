@@ -101,6 +101,14 @@
    "emoji": "📜",
    "onSite": false,
    "note": "צריך את Claude בזמן המשחק, ולכן לא יכול לרוץ באתר עצמאי"
+  },
+  {
+   "id": "backgammon",
+   "name": "שש בש",
+   "sub": "נגד המחשב או שניים על מכשיר אחד",
+   "onSite": true,
+   "icon": "/icons/backgammon-192.png",
+   "href": "/backgammon/"
   }
  ]
 }

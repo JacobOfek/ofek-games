@@ -24,7 +24,8 @@ for pre, gid, name, theme, corner in [
         ('62ad8e35', 'boom', 'Boom Boom Boom', '#131923', 'tl'),
         ('6c6aab05', 'wonders-dice', 'Wonders Dice', '#EBDDBF', 'tr'),
         ('641388e8', 'architects', '7 Wonders Architects', '#EBDDBF', 'tr'),
-        ('5b0d7646', 'puzzle', 'פאזל', '#1E1B29', 'tl')]:
+        ('5b0d7646', 'puzzle', 'פאזל', '#1E1B29', 'tl'),
+        ('3700cf07', 'backgammon', 'שש בש', '#1a120c', 'tl')]:
     run('build/port_game.py', src(pre), gid, name, theme, corner)
 # puzzle: the photo collection lives in Claude, so explain what the site does instead
 p = 'site/puzzle/index.html'; s = open(p, encoding='utf-8').read()
