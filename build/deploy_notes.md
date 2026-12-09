@@ -13,3 +13,7 @@
 
 
 New games added to the site show on the home page automatically (the dashboard remembers which games existed when the owner last chose), until the owner turns them off.
+
+## Lenses (עדשות) – physics tool, 2026-12-09
+`python3 build/build_lenses.py SOURCE.html` then `python3 build/safe_area.py`. Open to everyone at /lenses/ (static page, no ofek.js, no login).
+It is a stand-alone tool shared by link, so the build removes the floating games-home button; icons are drawn in the script.
