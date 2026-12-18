@@ -3,7 +3,7 @@
 <head><script src="/theme.js" data-native="both" data-default="dark"></script>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ניהול · AI Games Center</title>
 <meta name="theme-color" content="#101218">
 <meta name="robots" content="noindex">
@@ -90,6 +90,8 @@ input.f{display:block;width:100%;font:inherit;font-size:17px;padding:12px 14px;b
 .pinset input{width:110px;font:inherit;font-size:17px;letter-spacing:.3em;text-align:center;direction:ltr;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .gate{text-align:center;padding:60px 10px;color:var(--muted)}
 </style>
+<style id="siteNoZoom">/* no double-tap zoom, no long-press magnifier or menu */html,body,button,a,input,select,textarea,label,canvas,[role=button]{touch-action:manipulation}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style>
+<script id="siteNoZoomJs">(function(){var ed=function(t){return t&&t.closest&&t.closest('input,textarea,[contenteditable]')};document.addEventListener('contextmenu',function(e){if(!ed(e.target))e.preventDefault()});['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});})();</script>
 </head>
 <body>
 <main>

@@ -4,7 +4,7 @@
 <style id="themeFix">@media (orientation:landscape){.board{width:min(calc(100vw - 120px),calc((100dvh - 8px) * 1170 / 800))!important}#ofkTheme{left:calc(env(safe-area-inset-left,0px) + 8px)!important;top:calc(env(safe-area-inset-top,0px) + 56px)!important}}</style>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Backgammon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -29,6 +29,8 @@ body{margin:0;background:radial-gradient(ellipse at 50% 40%,#2a1d14,var(--bg) 70
 <meta name="apple-mobile-web-app-title" content="שש בש">
 <meta name="theme-color" content="#1a120c">
 <style id="siteSafe">/* room for the iPhone status bar and home indicator */body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}</style>
+<style id="siteNoZoom">/* no double-tap zoom, no long-press magnifier or menu */html,body,button,a,input,select,textarea,label,canvas,[role=button]{touch-action:manipulation}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style>
+<script id="siteNoZoomJs">(function(){var ed=function(t){return t&&t.closest&&t.closest('input,textarea,[contenteditable]')};document.addEventListener('contextmenu',function(e){if(!ed(e.target))e.preventDefault()});['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});})();</script>
 </head>
 <body>
 <style>

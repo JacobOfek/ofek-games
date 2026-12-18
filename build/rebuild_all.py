@@ -36,3 +36,4 @@ assert n == 1, 'puzzle notice not found'; open(p, 'w', encoding='utf-8').write(s
 run('build/build_wow.py', src('d4fa7e79'))
 run('build/safe_area.py')
 run('build/add_theme.py')
+run('build/no_zoom.py')

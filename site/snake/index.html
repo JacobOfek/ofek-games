@@ -4,7 +4,7 @@
 <style id="themeFix">header .stat b{white-space:nowrap}</style>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>My Snake</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -110,6 +110,8 @@ details ul{margin:8px 0 0;padding-inline-start:18px;line-height:1.55;font-size:1
 :root[data-theme="dark"] .cta{color:#15281B}
 </style>
 <style id="siteSafe">/* room for the iPhone status bar and home indicator */body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}</style>
+<style id="siteNoZoom">/* no double-tap zoom, no long-press magnifier or menu */html,body,button,a,input,select,textarea,label,canvas,[role=button]{touch-action:manipulation}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style>
+<script id="siteNoZoomJs">(function(){var ed=function(t){return t&&t.closest&&t.closest('input,textarea,[contenteditable]')};document.addEventListener('contextmenu',function(e){if(!ed(e.target))e.preventDefault()});['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});})();</script>
 </head>
 <body>
 <header>
