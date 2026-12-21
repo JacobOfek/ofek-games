@@ -588,7 +588,7 @@ function update(dt){
     if(S.glueT>0){b.stuck=true;b.off=b.x-P.x;b.y=P.y-L.r-1;break;}
    }
    if(Math.abs(b.dy)<.22){b.dy=.22*Math.sign(b.dy||-1);const n=Math.hypot(b.dx,b.dy);b.dx/=n;b.dy/=n;}
-   if(b.y+L.r>H-3&&b.dy>0&&S.shield>0&&S.balls.filter(x=>!x.stuck).length===1){S.shield=0;b.y=H-3-L.r;b.dy=-Math.abs(b.dy);burst(b.x,H-4,C.turq,20);beep(600,.12,'triangle',.05);toast('🛡️ המגן הציל את הכדור','המגן נוצל');}
+   if(b.y+L.r>H-3&&b.dy>0&&S.shield>0&&S.balls.length===1){S.shield=0;b.y=H-3-L.r;b.dy=-Math.abs(b.dy);burst(b.x,H-4,C.turq,20);beep(600,.12,'triangle',.05);toast('🛡️ המגן הציל את הכדור','המגן נוצל');}
    if(b.y-L.r>H)dead=true;
    if(!breakLeft())break;
   }
