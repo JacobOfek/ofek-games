@@ -1,0 +1,33 @@
+{
+ "name": "Scoundrel",
+ "short_name": "Scoundrel",
+ "lang": "he",
+ "dir": "rtl",
+ "start_url": "/scoundrel/",
+ "scope": "/scoundrel/",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "background_color": "#101c20",
+ "theme_color": "#101c20",
+ "icons": [
+  {
+   "src": "/icons/scoundrel-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/scoundrel-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/scoundrel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

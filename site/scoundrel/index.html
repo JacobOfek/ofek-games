@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="/theme.js" data-native="dark" data-dock="header"></script>
+<style id="themeFix">header .ofk-docked{min-height:0!important}@media(max-width:560px){header h1{display:none}header .btn{flex:1}}</style>
+
+<meta charset="utf-8">
+<title>Scoundrel dungeon</title>
+<meta name="claude:search" content="A single-player fantasy dungeon card game based on the solitaire Scoundrel. The player clears rooms of four illustrated cards, fighting monsters, equipping weapons and drinking potions, and tries to survive all 44 cards with 20 health. Torchlit stone dungeon with painted monster cards. Also known as a solo roguelike card crawler. Works with touch, mouse and keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#22363b;--deep:#101c20;--bone:#f3e6c8;--ink:#2a1a12;--blood:#e0442e;--heal:#8fd06a;--gold:#f0b83c;--c:#55753a;--s:#5a4a86;--d:#b9822a;--h:#b23a5c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--bone);font:500 18px/1.35 Grenze,Georgia,serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:700 18px/1.1 Grenze,Georgia,serif;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:6px 14px;border-radius:8px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:"Grenze Gotisch",Grenze,serif;font-weight:800;line-height:1.05;margin:0}
+.btn{background:#3b555b;box-shadow:inset 0 2px #5a777d,0 3px #0b1417}.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.red{background:#b5301f;box-shadow:inset 0 2px #df5a44,0 3px #4d0f08}.go{background:#4c7a35;box-shadow:inset 0 2px #74a857,0 3px #1b3110}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="/scoundrel/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/scoundrel-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scoundrel">
+<meta name="theme-color" content="#101c20">
+<style id="siteSafe">/* room for the iPhone status bar and home indicator */body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}</style>
+<style id="siteNoZoom">/* no double-tap zoom, no long-press magnifier or menu */html,body,button,a,input,select,textarea,label,canvas,[role=button]{touch-action:manipulation}body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style>
+<script id="siteNoZoomJs">(function(){var ed=function(t){return t&&t.closest&&t.closest('input,textarea,[contenteditable]')};document.addEventListener('contextmenu',function(e){if(!ed(e.target))e.preventDefault()});['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});})();</script>
+</head>
+<body>
+<style>
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.1s ease-in-out infinite alternate}.fl.b{animation-duration:.8s}
+@keyframes fl{from{transform:scale(1,.92) skewX(-3deg)}to{transform:scale(.94,1.08) skewX(4deg)}}
+#app{height:100%;min-height:560px;max-width:1180px;margin:auto;padding:8px 16px 12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:clamp(30px,5vw,46px);margin-inline-end:auto}
+header button{padding:6px 11px}
+#prog{height:8px;border-radius:4px;background:#0b1417;overflow:hidden}#prog i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.where{display:flex;justify-content:space-between;font-size:17px;margin-bottom:4px}
+#mid{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
+#room{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.card{position:relative;padding:0;border-radius:14px;overflow:hidden;background:var(--k);border:4px solid var(--bone);box-shadow:0 6px 0 #0008;transition:transform .15s;height:100%;width:100%;max-width:270px;max-height:420px;margin:auto;color:var(--bone);display:block}
+.card.deal{animation:deal .38s backwards}
+@keyframes deal{from{transform:translateY(-60px) rotate(-7deg);opacity:0}}
+.card.out{animation:out .3s forwards;pointer-events:none}@keyframes out{to{transform:scale(.7) rotate(9deg);opacity:0}}
+.card.run{animation:run .32s forwards}@keyframes run{to{transform:translateX(-140px);opacity:0}}
+.card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold),0 8px 0 #0008;transform:translateY(-4px)}
+.card svg{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - 32px);overflow:visible}
+.pip{position:absolute;top:0;left:0;background:var(--bone);color:var(--ink);padding:1px 10px 4px 6px;border-radius:0 0 14px 0;font:800 30px/1 "Grenze Gotisch",Grenze,serif;display:flex;gap:4px;align-items:center}
+.pip span{font:22px/1 Georgia,serif}.pip .r{color:#b3202f}
+.nm{position:absolute;left:0;right:0;bottom:0;padding:5px 8px 6px;background:var(--bone);color:var(--ink);display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:18px;line-height:1.05;text-align:start}
+.nm b{white-space:nowrap;font-size:20px}.bad{color:#a81d10}.good{color:#2f6a17}.dim{color:#65523f}
+.slot{border:3px dashed #ffffff26;border-radius:14px;width:100%;height:100%;max-width:270px;max-height:420px;margin:auto;display:grid;place-items:center;color:#b9c6c4;font-size:17px}
+@media(min-width:620px){#room{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:16px}header button{padding:6px 16px}}
+@media(max-width:460px){header h1{font-size:27px}header button{padding:6px 8px;font-size:17px}header{gap:5px}}
+</style>
+<svg id="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#1b2c31"/><stop offset="1" stop-color="#365158"/></linearGradient>
+<radialGradient id="gl"><stop stop-color="#ff9d3c" stop-opacity=".62"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
+<linearGradient id="ar" x2="0" y2="1"><stop stop-color="#0a1316"/><stop offset="1" stop-color="#1c3036"/></linearGradient></defs>
+<path fill="url(#w)" d="M0 0h1200v800H0z"/><g id="bricks" fill="none" stroke="#14232799" stroke-width="5"></g>
+<path fill="#4a666b" d="M250 800V330C250 130 400 30 600 30s350 100 350 300v470z"/><path fill="url(#ar)" d="M305 800V340C305 175 430 85 600 85s295 90 295 255v460z"/>
+<g stroke="#263c41" stroke-width="6"><path d="M250 470h55M250 610h55M895 470h55M895 610h55M262 270l58 18M330 130l45 45M460 52l24 50M600 30v55M740 52l-24 50M870 130l-45 45M938 270l-58 18"/></g>
+<path fill="#0c171a" d="M0 690h1200v110H0z"/><path fill="#2c4348" d="M0 690h1200l0 14H0z"/>
+<circle cx="150" cy="270" r="260" fill="url(#gl)"/><circle cx="1050" cy="270" r="260" fill="url(#gl)"/>
+<g id="tL"><path fill="#3a2215" d="M140 300h20l-5 110h-10z"/><path fill="#7d6a4a" d="M128 288h44l-7 26h-30z"/><path class="fl" fill="#f26b21" d="M150 200c30 35 34 60 20 88h-40c-14-30 0-50 20-88z"/><path class="fl b" fill="#ffd766" d="M151 238c14 20 16 34 8 50h-18c-7-18 0-28 10-50z"/></g><use href="#tL" x="900"/>
+</svg>
+<div id="app">
+<header><h1>Scoundrel</h1><button id="bNew" class="btn">New</button><button id="bRules" class="btn">Rules</button><button id="bStats" class="btn">Stats</button><button id="bSnd" class="btn" aria-label="Sound"></button></header>
+<div id="mid"><div><div class="where"><span id="wh"></span><span id="left"></span></div><div id="prog"><i></i></div></div><main id="room" aria-label="Current room"></main></div>
+<style>
+#hud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px}
+#hud>div{background:#0f1c20e6;border-radius:12px;padding:8px 12px;position:relative}
+#hp{display:flex;align-items:center;gap:10px}#hp svg{width:44px;flex:none}
+#hpn{font:800 38px/1 "Grenze Gotisch",Grenze,serif}#hpn{white-space:nowrap}#hpn small{font:500 18px Grenze,serif}
+.bar{height:12px;border-radius:6px;background:#3a1611;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--blood);transition:width .35s}
+.grow{flex:1}
+#wep{display:flex;gap:10px;align-items:center}#wep>svg{width:52px;height:60px;flex:none;border-radius:8px;background:var(--d)}
+#wep b{font-size:20px;line-height:1.1;display:block}#wep p{margin:0;font-size:16px;line-height:1.15}
+.tro{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.tro i{font:700 15px/1 Grenze,serif;background:var(--bone);color:var(--ink);border-radius:4px;padding:2px 5px}
+#act{background:#0f1c20e6;border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+#msg{margin:0;min-height:1.3em;text-align:center}
+#btns{display:flex;gap:8px;flex-wrap:wrap}#btns button{flex:1 1 130px;min-height:50px}
+.fx{position:absolute;left:50%;top:-6px;font:800 44px/1 "Grenze Gotisch",Grenze,serif;pointer-events:none;animation:fx 1s forwards;text-shadow:0 3px #000}
+@keyframes fx{from{transform:translate(-50%,10px)}to{transform:translate(-50%,-70px);opacity:0}}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}60%{transform:translateX(7px)}}
+@media(max-height:500px) and (min-width:560px){#app{min-height:300px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}header{grid-column:1/-1}header h1{font-size:28px}#mid{grid-row:2/4}#hud{grid-template-columns:1fr;align-content:start}#room{gap:8px}.nm{font-size:15px;flex-wrap:wrap}#btns button{flex-basis:100px;min-height:44px;padding:4px 6px}#wep>svg{display:none}#hp svg{width:28px}#msg{font-size:16px}}
+@media(max-width:460px){#hp{gap:7px}#hp svg{width:32px}#hud>div{padding:8px 9px}}
+dialog{border:5px solid #8a6a3c;border-radius:16px;background:var(--bone);color:var(--ink);max-width:min(560px,calc(100vw - 24px));width:100%;max-height:calc(100% - 24px);padding:20px;overflow:auto}
+dialog::backdrop{background:#050a0ccc}dialog h2{font-size:38px;margin-bottom:8px}dialog p{margin:8px 0}dialog ul{margin:8px 0;padding-inline-start:20px}dialog li{margin:6px 0}
+dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}dialog .row button{flex:1 1 140px;color:#fff6e2}
+dialog table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid #2a1a1233;text-align:end}td:first-child,th:first-child{text-align:start}
+.big{font:800 72px/1 "Grenze Gotisch",Grenze,serif;margin:4px 0}
+</style>
+<section id="hud"><div id="hp"><svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#e0442e" d="M20 35C5 24 1 17 1 11 1 1 15-2 20 8c5-10 19-7 19 3 0 6-4 13-19 24z"/><path fill="#ff8a72" d="M7 9c1-4 5-5 8-3-4 0-6 3-6 7z"/></svg><div class="grow"><div id="hpn"></div><div class="bar"><i id="hpb"></i></div></div></div><div id="wep"></div></section>
+<section id="act"><p id="msg" aria-live="polite"></p><div id="btns"></div></section>
+</div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+/* ---------- art: every sprite is drawn in a 100x100 box ---------- */
+const eye=(x,y,r=4,c='#ffe05a')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="${r*.3}" ry="${r*.75}" fill="#1a0d0a"/>`;
+const P=(f,d,x='')=>`<path fill="${f}" d="${d}" ${x}/>`, L=(c,w,d)=>`<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+const W='#fff3d8';
+const MON={
+2:['Cave rat',(a,b)=>L('#d98d86',4,'M78 74c18 2 16-22 4-24')+P(a,'M20 72c0-26 24-36 44-28 16 6 22 20 18 34H34c-8 0-14-2-14-6z')+P(b,'M34 78c10-12 30-12 48 0z')+P(a,'M8 68c4-18 16-24 30-22 8 8 6 24-4 30-10 4-22 2-26-8z')+`<circle cx="36" cy="44" r="10" fill="${b}"/><circle cx="36" cy="45" r="6" fill="#d98d86"/><circle cx="8" cy="68" r="3.5" fill="#d9707a"/>`+P(W,'M13 75h6l-1 8h-4z')+eye(23,60)+L(W,1.2,'M14 68L2 62M14 70L2 74')+L('#d98d86',5,'M38 80h10M66 80h10')],
+3:['Vampire bat',(a,b)=>P(b,'M50 46C38 26 20 22 3 30c8 8 8 16 7 28 8-6 14-4 18 6 6-6 14-6 22 4 8-10 16-10 22-4 4-10 10-12 18-6-1-12-1-20 7-28-17-8-35-4-47 16z')+L(a,2.5,'M46 48C34 36 20 32 5 31M46 52C36 46 24 48 11 57M54 48C66 36 80 32 95 31M54 52c10-6 22-4 35 5')+P(a,'M34 26l8 10h16l8-10 1 24c0 22-8 32-17 32S33 72 33 50z')+eye(43,48,5,'#ff6a4a')+eye(57,48,5,'#ff6a4a')+P('#3a0d12','M41 58h18c-2 8-16 8-18 0z')+P(W,'M43 58h5l-2.500 8zM52 58h5l-2.500 8z')],
+4:['Slime',(a,b)=>P(a,'M10 80c-4-10 6-14 8-28C22 30 36 20 50 20s28 10 32 32c2 14 12 18 8 28-10 6-70 6-80 0z')+P(b,'M10 80c10-8 24-2 34-6s30-2 46 6c-10 6-70 6-80 0z')+P('#ffffff66','M30 38c4-8 10-11 16-11-6 4-9 9-10 16z')+L('#ffffff88',4,'M60 66l12-6M62 60l8 8')+eye(40,50,7)+eye(62,48,5)+P('#1c2a12','M36 62c8 6 18 6 26-2-2 12-20 14-26 2z')],
+5:['Spider',(a,b)=>L(b,4.500,'M42 56L22 40 8 52M42 60L18 58 6 74M44 64L24 74 18 90M58 56l20-16 14 12M58 60l24-2 12 16M56 64l20 10 6 16')+L('#ffffff55',1.2,'M50 0v22')+`<ellipse cx="50" cy="38" rx="23" ry="21" fill="${a}"/>`+P('#d6382a','M50 26l7 8-7 6 7 8H43l7-8-7-6z')+`<ellipse cx="50" cy="65" rx="14" ry="12" fill="${b}"/>`+eye(45,64,4)+eye(55,64,4)+eye(39,60,2.3)+eye(61,60,2.3)+P(W,'M44 74l3 9 2-9zM56 74l-3 9-2-9z')],
+6:['Goblin',(a,b)=>P('#6b4022','M26 92c0-16 10-22 24-22s24 6 24 22z')+P('#8f5a30','M42 70h16l-8 14z')+P(a,'M28 40L2 28c4 16 14 26 28 26zM72 40l26-12c-4 16-14 26-28 26z')+P(a,'M26 42c0-18 12-26 24-26s24 8 24 26c0 20-12 34-24 34S26 62 26 42z')+P(b,'M30 36c10 0 14 4 18 9h4c4-5 8-9 18-9l-4 6H34z')+eye(39,46,5)+eye(61,46,5)+P(b,'M46 46h8l4 13c-4 4-12 4-16 0z')+P('#2a0d0a','M35 62c10 5 20 5 30 0-4 10-26 10-30 0z')+P(W,'M39 63l5 2-3 5zM61 63l-5 2 3 5z')],
+7:['Skeleton',(a,b)=>L(W,5,'M50 58v30M34 66c10-5 22-5 32 0M37 75c8-4 18-4 26 0M40 84c6-3 14-3 20 0M34 66L20 78l4 14M66 66l14 12-4 14')+P(W,'M26 32C26 14 38 8 50 8s24 6 24 24c0 8-3 12-8 15v10H34V47c-5-3-8-7-8-15z')+P('#d9c49a','M62 10c8 4 12 11 12 22 0 8-3 12-8 15v10h-8c6-14 8-30 4-47z')+`<circle cx="40" cy="33" r="7.500" fill="#20120e"/><circle cx="60" cy="33" r="7.500" fill="#20120e"/><circle cx="40" cy="33" r="2.500" fill="#ff6a3a"/><circle cx="60" cy="33" r="2.500" fill="#ff6a3a"/>`+P('#20120e','M50 40l4 7h-8z')+L('#20120e',1.6,'M41 50v7M47 50v7M53 50v7M59 50v7')],
+8:['Wraith',(a,b)=>P(a,'M50 6c22 0 28 20 28 38 0 16 8 26 12 46-8-6-12-6-16 2-5-8-11-8-15 0-4-8-10-8-14 0-4-8-10-8-15 0-4-8-10-8-20-2 6-18 12-30 12-46C22 26 28 6 50 6z')+P(b,'M58 8c16 4 20 20 20 36 0 16 8 26 12 46-8-6-12-6-16 2-10-24-6-60-16-84z')+P('#0b0a14','M50 16c14 0 18 12 18 24S60 60 50 60 32 52 32 40s4-24 18-24z')+`<ellipse cx="42" cy="38" rx="5" ry="3.500" fill="#8ff5ff"/><ellipse cx="58" cy="38" rx="5" ry="3.500" fill="#8ff5ff"/>`+L(W,2.5,'M20 68l-8 6M22 72l-8 9M25 75l-4 10M80 68l8 6M78 72l8 9M75 75l4 10')],
+9:['Dire wolf',(a,b)=>P(b,'M14 92c0-30 16-40 36-40s36 10 36 40z')+P(a,'M22 6l20 18h16L78 6l4 34 8 14-16 6-10 22c-6 8-22 8-28 0L26 60 10 54l8-14z')+P(b,'M27 16l10 12-9 8zM73 16L63 28l9 8z')+P(b,'M40 24h20l-5 26H45z')+P(W,'M38 54h24l-4 22c-4 6-12 6-16 0z')+P('#1b0f0d','M43 54h14l-7 9z')+P('#7a1d1a','M42 68h16l-3 9H45z')+P(W,'M43 68h4l-2 6zM53 68h4l-2 6z')+P('#ffe05a','M28 42l14 6-10 3zM72 42l-14 6 10 3z')],
+10:['Orc',(a,b)=>P('#5a5f66','M8 92c0-20 12-28 42-28s42 8 42 28z')+P('#878e96','M10 82c2-12 10-16 20-17l-4 27H9zM90 82c-2-12-10-16-20-17l4 27h17z')+P(W,'M14 72l-8-14 16 8zM86 72l8-14-16 8z')+P(a,'M24 40C22 18 36 10 50 10s28 8 26 30c6 2 6 10 0 14-2 18-14 26-26 26S26 72 24 54c-6-4-6-12 0-14z')+P('#2b1712','M46 2h8l6 14H40z')+P(b,'M28 34l20 7h4l20-7-3 9H31z')+eye(38,46,4)+eye(62,46,4)+P(b,'M43 48h14l3 9H40z')+P('#2a0d0a','M34 62h32l-4 8H38z')+P(W,'M34 70c0-8 1-13 3-17l5 17zM66 70c0-8-1-13-3-17l-5 17z')],
+11:['Minotaur',(a,b)=>P(b,'M8 94c0-26 18-34 42-34s42 8 42 34z')+P(W,'M30 28C14 30 8 20 8 4c-8 18-4 40 22 40zM70 28c16 2 22-8 22-24 8 18 4 40-22 40z')+P(a,'M28 42l-14 6 12 8zM72 42l14 6-12 8z')+P(a,'M28 26c6-10 38-10 44 0 4 14-2 26-6 34H34c-4-8-10-20-6-34z')+P(b,'M42 18h16l-4 26h-8z')+P('#d9a37c','M32 58c8-6 28-6 36 0 4 14-4 24-18 24S28 72 32 58z')+`<ellipse cx="42" cy="65" rx="4" ry="3" fill="#2a1410"/><ellipse cx="58" cy="65" rx="4" ry="3" fill="#2a1410"/>`+L('#f0b83c',3.500,'M45 68c-2 12 12 12 10 0')+P('#ff5a3a','M30 40l14 5-10 4zM70 40l-14 5 10 4z')],
+12:['Witch queen',(a,b)=>P('#1c1226','M22 94C10 60 24 28 50 26c26 2 40 34 28 68z')+P(a,'M16 94c2-18 16-24 34-24s32 6 34 24z')+P(b,'M40 71h20L50 90z')+P('#cfe0c0','M34 42c0-10 7-16 16-16s16 6 16 16c0 16-8 28-16 28S34 58 34 42z')+P('#a4bd96','M54 26c8 2 12 8 12 16 0 16-8 28-16 28 8-12 10-28 4-44z')+P('#f0b83c','M30 30L26 6l12 12L50 2l12 16L74 6l-4 24c-12-5-28-5-40 0z')+`<circle cx="50" cy="19" r="4" fill="#e0442e"/>`+P('#d05aff','M37 44l10 3-8 4zM63 44l-10 3 8 4z')+L('#4a2030',2,'M36 40l10 3M64 40l-10 3')+P('#8c1637','M43 60c5-3 9-3 14 0-4 4-10 4-14 0z')],
+13:['Demon king',(a,b)=>P('#2a0f12','M4 94c0-24 18-32 46-32s46 8 46 32z')+P('#2b1712','M32 32C14 32 10 18 18 2 4 14 6 46 34 46zM68 32c18 0 22-14 14-30 14 12 12 44-16 44z')+P('#c4321f','M26 42c0-14 10-20 24-20s24 6 24 20c0 22-12 40-24 40S26 64 26 42z')+P('#8a1c14','M56 22c12 2 18 8 18 20 0 22-12 40-24 40 12-16 14-40 6-60z')+P('#f0b83c','M30 28l-4-18 13 9L50 6l11 13 13-9-4 18c-12-5-28-5-40 0z')+P('#ffe05a','M32 44l14 6-11 4zM68 44l-14 6 11 4z')+P('#2a0808','M36 62h28c-2 12-26 12-28 0z')+P(W,'M38 62h5l-2 7zM57 62h5l-3 7z')+P('#ff8a2a','M40 76c2 6 0 10 4 16 1-5 3-6 6-10 3 4 5 5 6 10 4-6 2-10 4-16-6 5-14 5-20 0z')],
+14:['Dragon',(a,b)=>P(b,'M52 46C58 20 76 6 98 4c-6 10-4 16-2 26-8-2-12 2-14 12-8-4-14 0-16 10z')+L('#00000033',2,'M58 44L96 6M66 46l28-18')+P(a,'M40 96c-4-20 14-26 12-40-2-10-10-12-10-24L62 40c16 14 26 34 22 56z')+P('#e8c987','M40 96c-2-18 14-24 14-38l8 10c4 10-2 18 0 28z')+P(W,'M50 18l20-14-8 20zM42 16L54 0l0 18z')+P(a,'M62 40C60 22 46 14 34 18L8 34c-6 5-4 11 2 12l22 0c-4 6-12 8-18 8 6 8 26 8 34-2z')+P(b,'M32 46h22l-6 6c-8 10-28 10-34 2 6 0 14-2 18-8z')+P(W,'M12 46h5l-2 6zM21 46h5l-2 6z')+eye(40,30,5)+P(b,'M32 24l16 3-2-6z')+`<circle cx="11" cy="37" r="2" fill="#20100c"/>`+P('#ff8a2a','M12 54c-8 4-12 14-10 26 4-6 6-6 8-2 2-8 6-10 10-6 0-8-2-14-8-18z')+P('#ffe05a','M11 60c-4 4-5 8-4 13 3-3 5-3 7-6-1-3-1-5-3-7z')]};
+const hilt=(y,g='#8a5a2b')=>P('#e2a62e',`M34 ${y}h32v6H34z`)+P(g,`M46 ${y+6}h8v16h-8z`)+`<circle cx="50" cy="${y+25}" r="5" fill="#e2a62e"/>`;
+const blade=(t,b,w,c='#dfe9ec',d='#93a7ae')=>P(c,`M${50-w} ${b}V${t+w*1.6}L50 ${t}l${w} ${w*1.6}V${b}z`)+P(d,`M50 ${t}l${w} ${w*1.6}V${b}H50z`);
+const pole=(t,b)=>P('#7a4a22',`M47 ${t}h6v${b-t}h-6z`)+P('#532f13',`M50 ${t}h3v${b-t}h-3z`);
+const rot=s=>`<g transform="rotate(28 50 50)">${s}</g>`;
+const WEP={
+2:['Rusty dagger',rot(blade(30,62,6,'#c9a58a','#94694c')+hilt(62))],
+3:['Wooden club',rot(P('#8a5527','M46 92l-6-60c-2-18 22-18 20 0l-6 60z')+P('#5c3514','M52 20c8 0 9 6 8 12l-6 60h-4z')+P('#d8dee0','M40 34l-8-3 8-4zM60 46l9-3-9-4zM42 52l-8-2 8-5z'))],
+4:['Hatchet',rot(pole(14,90)+P('#cfdade','M53 18c12-4 22-2 28 4-4 10-4 14 0 24-8 4-18 4-28-4z')+P('#8fa2a8','M76 19l5 3c-4 10-4 14 0 24l-6 2c-3-10-3-18 1-29z'))],
+5:['Hunting spear',rot(pole(28,98)+P('#dfe9ec','M50 0l11 24-11 12-11-12z')+P('#93a7ae','M50 0l11 24-11 12z')+P('#c23a2a','M45 36h10l4 14-9-5-9 5z'))],
+6:['Short sword',rot(blade(16,62,7)+hilt(62))],
+7:['Iron mace',rot(pole(36,96)+P('#aab8bd','M50 2l7 8 10-2-2 10 8 6-8 6 2 10-10-2-7 8-7-8-10 2 2-10-8-6 8-6-2-10 10 2z')+`<circle cx="50" cy="24" r="12" fill="#dfe9ec"/><path fill="#93a7ae" d="M50 12a12 12 0 010 24z"/>`)],
+8:['Battle axe',rot(pole(6,96)+P('#dfe9ec','M53 16c14-2 22-8 28-14 8 18 8 32 0 50-6-6-14-12-28-14zM47 16c-14-2-22-8-28-14-8 18-8 32 0 50 6-6 14-12 28-14z')+P('#93a7ae','M81 2c8 18 8 32 0 50l-5-4c6-14 6-28 0-42zM19 2c-8 18-8 32 0 50l5-4c-6-14-6-28 0-42z'))],
+9:['Knight sword',rot(blade(2,66,7.500)+L('#7b8f96',1.6,'M50 14v48')+P('#e2a62e','M28 64c8 4 36 4 44 0l2 8H26z')+P('#7b1f2a','M46 72h8v16h-8z')+`<circle cx="50" cy="91" r="5.500" fill="#e2a62e"/>`)],
+10:['Rune blade',rot(P('#7defff55','M36 68V12L50-6l14 18v56z')+blade(0,66,9,'#c8f6ff','#5cb8d6')+L('#146a8a',2.5,'M46 20l8 6-8 6M46 40l8 6-8 6')+P('#4b3a86','M24 62l26 6 26-6-4 12H28z')+P('#2a2050','M46 74h8v14h-8z')+`<circle cx="50" cy="68" r="4" fill="#ff5a7a"/><circle cx="50" cy="92" r="6" fill="#ff5a7a"/>`)]};
+const POT={};[['Stale water','#7fb4c4'],['Herb tea','#9fbf4a'],['Red tonic','#e8573f'],['Honey mead','#f0ac34'],['Healing potion','#ff5a7a'],['Troll blood','#5fc27a'],['Moon elixir','#a9a2ff'],['Phoenix tears','#ff8a2a'],['Holy grail','#ffe27a']].forEach(([n,c],i)=>{
+const v=i+2,g='#ffffff55',cork=(y)=>P('#a8713a',`M43 ${y}h14v11H43z`);
+let s;if(v==10)s=P('#ffe9a066','M50 0l6 24 24-14-16 20 26 8H10l26-8-16-20 24 14z')+P('#e2a62e','M22 30h56c0 24-10 34-22 38v12l14 8H30l14-8V68c-12-4-22-14-22-38z')+P('#a87314','M62 30h16c0 24-10 34-22 38v12l14 8H50V70c10-8 13-22 12-40z')+`<ellipse cx="50" cy="31" rx="27" ry="6" fill="${c}"/>`;
+else if(i%3==0)s=cork(22)+P(g,'M43 32h14v12c14 5 20 14 20 24 0 14-12 20-27 20S23 82 23 68c0-10 6-19 20-24z')+P(c,'M27 62h46c4 16-8 22-23 22S23 78 27 62z');
+else if(i%3==1)s=cork(14)+P(g,'M43 24h14v20l22 38c2 4 0 7-4 7H25c-4 0-6-3-4-7l22-38z')+P(c,'M35 62h30l11 21c0 2-1 3-3 3H27c-2 0-3-1-3-3z');
+else s=cork(16)+P(g,'M40 26h20v10c8 2 12 6 12 14v32c0 4-3 6-6 6H34c-3 0-6-2-6-6V50c0-8 4-12 12-14z')+P(c,'M31 52h38v30c0 2-1 3-3 3H34c-2 0-3-1-3-3z')+P(W,'M31 60h38v14H31z')+P('#d6382a','M50 72c-8-6-7-10-3-10 2 0 3 2 3 2s1-2 3-2c4 0 5 4-3 10z');
+POT[v]=[n,s+L('#ffffffaa',3,'M33 60c-2 6-2 12 0 17')+`<circle cx="56" cy="70" r="2.500" fill="#fff9"/><circle cx="48" cy="64" r="1.800" fill="#fff9"/>`]});
+const SC={c:['#6d9048','#33491f'],s:['#7a68ae','#2f2650'],d:['#d9a440','#7c5013'],h:['#d65a7c','#6b1b35']};
+const HUE={c:['#9c7a4e','#5e4527'],s:['#8b8fb0','#454868']},SKIN={4:{c:['#a6d94a','#6b9c22'],s:['#c06ae0','#7c369c']},6:{c:['#8fbf3f','#5a7f22'],s:['#5fae9c','#2f6c60']},10:{c:['#7da04a','#4a6626'],s:['#8d9c78','#546046']},14:{c:['#d0402c','#84201a'],s:['#3f9bb0','#1e566a']},8:{c:['#7e8f86','#4d5b54'],s:['#4a5a8c','#2a3560']},5:{c:['#6e4a34','#3b2418'],s:['#3f3a5c','#1f1b33']},12:{c:['#3f7a4a','#22482a'],s:['#7c2f8c','#491a55']}};
+const kind=c=>c[0]=='d'?'w':c[0]=='h'?'p':'m',val=c=>+c.slice(1),SY={c:'♣',s:'♠',d:'♦',h:'♥'},RK=v=>({11:'J',12:'Q',13:'K',14:'A'})[v]||v;
+const info=c=>({m:MON,w:WEP,p:POT})[kind(c)][val(c)];
+const sprite=c=>{const i=info(c)[1];return typeof i=='string'?i:i(...((SKIN[val(c)]||HUE)[c[0]]))};
+const scene=c=>{const[a,b]=SC[c[0]],m=kind(c)=='m';return `<svg viewBox="8 24 104 112" aria-hidden="true"><path fill="${a}" d="M-160-60h440v300h-440z"/>${m?P(b,'M-160-60h440v110C150 20 110 14 60 14S-30 20-160 50z','opacity=".55"')+P(b,'M-160 116C-20 104 140 104 280 116v120h-440z')+P(b,c[0]=='c'?'M-8 0l10 46L12 0zM104 0l8 38 8-38zM84 0l5 22L94 0z':'M4 112V74c0-14 20-14 20 0v38zM98 110V82h-7v-7h7v-9h7v9h7v7h-7v28z','opacity=".8"'):P('#fff','M60 78L20-30h26zM60 78L74-30h26zM60 78l220-140v80zM60 78l-220-140v80zM60 78l220 110v70zM60 78l-220 110v70z','opacity=".13"')+P(b,'M-160 128C-20 118 140 118 280 128v110h-440z')}<ellipse cx="60" cy="126" rx="36" ry="6" fill="#0005"/><g transform="translate(12 34) scale(.96)">${sprite(c)}</g></svg>`};
+
+/* ---------- state and rules ---------- */
+const KEY='scoundrel-demo-v1',store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}},set(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}}};
+const DECK=[];for(let v=2;v<15;v++)DECK.push('c'+v,'s'+v);for(let v=2;v<11;v++)DECK.push('d'+v,'h'+v);
+let S,ST={},snd=true,hist=[],sel=-1,busy=false;
+const blank=()=>({n:0,w:0,best:null,streak:0,top:0});
+const save=()=>store.set({S,ST,snd});
+const cards=()=>S.room.filter(Boolean);
+function deal(){S.fresh=[];for(let i=0;i<4;i++)if(!S.room[i]&&S.deck.length){S.room[i]=S.deck.shift();S.fresh.push(i)}S.size=cards().length;S.done=0;S.pot=false;hist=[]}
+function start(mode){const d=[...DECK];for(let i=d.length;i>1;){const j=Math.floor(Math.random()*i--);[d[i],d[j]]=[d[j],d[i]]}
+S={mode,deck:d,room:[null,null,null,null],hp:20,wep:null,slain:[],ran:false,rn:1,over:null};deal();sel=-1;busy=false;save();draw(true);say('Tap a card to see what it does. Clear three of the four.')}
+const lim=()=>S.slain.length?S.slain.at(-1):99;
+const canW=v=>S.wep&&(S.mode=='hard'?v<lim():v<=lim());
+const hurt=(v,w)=>w?Math.max(0,v-S.wep):v;
+const canRun=()=>!S.over&&!S.done&&!S.ran&&S.size==4&&S.deck.length>0;
+function play(i,how){const c=S.room[i];if(!c||busy||S.over)return;const v=val(c),k=kind(c);
+hist.push(JSON.stringify(S));let t='',d=0,bonus=0;
+if(k=='w'){S.wep=v;S.slain=[];t=`You wield the ${info(c)[0].toLowerCase()}.`;tone(520,.12,'triangle')}
+else if(k=='p'){if(S.pot)t='A second potion in the same room does nothing.';else{d=Math.min(20-S.hp,v);S.hp+=d;S.pot=true;bonus=S.hp==20?v:0;t=d?`You drink and recover ${d}.`:'You are already at full health.'}tone(660,.18,'sine',990)}
+else{const w=how=='w'&&canW(v);d=-hurt(v,w);if(w)S.slain.push(v);S.hp=Math.max(0,S.hp+d);t=d?`${info(c)[0]} hits you for ${-d}.`:`${info(c)[0]} falls without a scratch on you.`;tone(d?130:300,.2,'sawtooth',60)}
+S.done++;
+if(S.hp>0)S.room[i]=null;
+const n=cards().length;let next=false;
+if(S.hp<=0)finish(false,0);else if(!n&&!S.deck.length)finish(true,bonus);else if(n<=1&&S.deck.length)next=true;
+sel=-1;busy=true;const el=$('room').children[i];el.classList.add('out');
+if(d){const f=document.createElement('div');f.className='fx';f.style.color=d<0?'#ff6a50':'#a6ec7c';f.textContent=(d>0?'+':'−')+Math.abs(d);$('hp').append(f);setTimeout(()=>f.remove(),1000)}
+if(d<0){$('app').classList.remove('shake');void $('app').offsetWidth;$('app').classList.add('shake')}
+if(next){S.ran=false;S.rn++;deal()}save();hud();say(t);
+setTimeout(()=>{busy=false;draw(next);if(next)say(t+' On to the next room.');if(S.over)end()},300)}
+function run(){if(!canRun()||busy)return;S.deck.push(...S.room);S.room=[null,null,null,null];deal();S.ran=true;sel=-1;busy=true;save();for(const e of $('room').children)e.classList.add('run');tone(400,.2,'triangle',180);
+setTimeout(()=>{busy=false;draw(true);say('You slip away. Those four cards wait at the bottom of the deck.')},320)}
+function undo(){if(!hist.length||busy||S.over)return;S=JSON.parse(hist.pop());sel=-1;save();draw();say('Last move undone.')}
+function finish(win,bonus){const rest=[...S.deck,...cards()].filter(c=>kind(c)=='m').reduce((a,c)=>a+val(c),0),score=win?S.hp+bonus:-rest;S.over={win,score,bonus,rest};
+const s=ST[S.mode]??=blank();s.n++;if(win){s.w++;s.streak++;s.top=Math.max(s.top,s.streak)}else s.streak=0;S.over.rec=s.best===null||score>s.best;if(S.over.rec)s.best=score;hist=[];
+win?[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle'),i*120)):tone(200,.7,'sawtooth',50)}
+
+/* ---------- drawing ---------- */
+const say=t=>{$('msg').textContent=t};
+function eff(c){const v=val(c),k=kind(c);if(k=='w')return['good','Equip'];if(k=='p')return S.pot?['dim','Wasted']:S.hp==20?['dim','Full']:['good','+'+Math.min(v,20-S.hp)];const h=hurt(v,canW(v));return h?['bad','−'+h]:['good','Safe']}
+function draw(fresh){$('room').innerHTML=S.room.map((c,i)=>{if(!c)return '<div class="slot">Cleared</div>';const v=val(c),[k,t]=eff(c),r='dh'.includes(c[0]);
+return `<button class="card${fresh&&S.fresh.includes(i)?' deal':''}" style="--k:var(--${c[0]});animation-delay:${i*70}ms" data-i="${i}" aria-pressed="${sel==i}" aria-label="${info(c)[0]}, ${v}. ${t}">${scene(c)}<span class="pip${r?' r':''}">${RK(v)}<span class="${r?'r':''}">${SY[c[0]]}</span></span><span class="nm">${info(c)[0]}<b class="${k}">${t}</b></span></button>`}).join('');hud()}
+function hud(){$('wh').textContent=`Room ${S.rn} of 15 · ${S.mode=='hard'?'Hard':'Normal'}`;const left=S.deck.length+cards().length;$('left').textContent=`${left} cards left`;$('prog').firstChild.style.width=(44-left)/44*100+'%';
+$('hpn').innerHTML=`${S.hp}<small> of 20</small>`;$('hpb').style.width=S.hp*5+'%';
+$('wep').innerHTML=S.wep?`<svg viewBox="-6 -8 112 116" aria-hidden="true">${WEP[S.wep][1]}</svg><div><b>${WEP[S.wep][0]} ${S.wep}</b><p>${S.slain.length?(S.mode=='hard'?`Hits monsters below ${lim()}`:`Hits monsters up to ${lim()}`):'Fresh: hits any monster'}</p>${S.slain.length?`<div class="tro" aria-label="Slain with it">${S.slain.map(v=>`<i>${RK(v)}</i>`).join('')}</div>`:''}</div>`:`<svg viewBox="0 0 100 100" aria-hidden="true">${P('#f0c79a','M28 88V56c-8-4-8-20 2-22 0-10 12-12 15-5 3-7 14-6 15 2 5-4 13-1 13 6 8 1 9 10 7 18-2 12-8 16-10 20v13z')+L('#a86f45',3,'M44 32v18M59 34v16M72 40v10M30 56c10 2 18-2 22-8')}</svg><div><b>Bare hands</b><p>You take full damage</p></div>`;
+const b=[];const B=(id,cls,t,dis)=>b.push(`<button id="${id}" class="btn ${cls}" ${dis?'disabled':''}>${t}</button>`),c=sel>=0&&S.room[sel];
+if(S.over)B('aEnd','go','See result');
+else if(c){const v=val(c),k=kind(c);if(k=='w')B('aGo','go',S.wep?`Swap to this (${v})`:`Equip (${v})`);else if(k=='p')B('aGo',S.pot?'':'go',S.pot?'Discard, no effect':`Drink, heal ${Math.min(v,20-S.hp)}`);else{if(canW(v))B('aGo','go',`Use weapon, lose ${hurt(v,1)}`);B(canW(v)?'aBare':'aGo','red',`Bare hands, lose&nbsp;${v}`)}B('aX','','Cancel')}
+else{B('aRun','',S.ran?'Cannot flee twice':'Flee room',!canRun());B('aUndo','','Undo',!hist.length)}
+$('btns').innerHTML=b.join('')}
+function pick(i){if(busy||S.over||!S.room[i])return;if(sel==i)return act();sel=i;document.querySelectorAll('.card').forEach(e=>e.setAttribute('aria-pressed',e.dataset.i==i));hud();
+const c=S.room[i],v=val(c);say(kind(c)=='m'?(S.wep&&!canW(v)?`Your weapon is too worn for a ${v}.`:v>=S.hp&&hurt(v,canW(v))>=S.hp?'This fight would kill you.':`${info(c)[0]}, strength ${v}.`):kind(c)=='w'?(S.wep?'Your current weapon will be thrown away.':'Weapons absorb damage equal to their value.'):S.pot?'Only one potion works per room.':v>20-S.hp?`Heals up to 20, so ${v-20+S.hp} is lost.`:`Heals ${v}.`)}
+function act(bare){const c=S.room[sel];if(!c)return;play(sel,!bare&&canW(val(c))?'w':'b')}
+
+/* ---------- dialogs ---------- */
+const dlg=$('dlg');dlg.addEventListener('close',()=>document.activeElement?.blur());const open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+const close='<div class="row"><button class="btn" data-x>Close</button></div>';
+const modes=`<div class="row"><button class="btn go" data-m="normal">Play Normal</button><button class="btn red" data-m="hard">Play Hard</button></div>`;
+const newDlg=()=>open(`<h2 id="dt">New dungeon</h2><p><b>Normal:</b> a used weapon can hit monsters equal to or weaker than its last kill.</p><p><b>Hard:</b> only strictly weaker monsters.</p><p>A run in progress is dropped and not counted.</p>${modes}<div class="row"><button class="btn" data-x>Keep playing</button></div>`);
+const rules=()=>open(`<h2 id="dt">How to play</h2><p>Get through all 44 cards with at least 1 health.</p><ul><li><b>Rooms.</b> Clear three of the four cards in any order. The last one stays for the next room. In the final room, clear everything.</li><li><b>Monsters ♣ ♠.</b> Bare hands cost the monster's full value. A weapon takes its own value off the damage. J, Q, K, A are 11 to 14.</li><li><b>Weapons ♦.</b> A new one replaces the old. After a kill, it only works on monsters no stronger than that kill (Hard: strictly weaker).</li><li><b>Potions ♥.</b> Heal up to 20. Only the first in each room works.</li><li><b>Flee.</b> Only before touching a card, and never twice in a row. The cards go to the bottom of the deck.</li><li><b>Undo.</b> Works until the next room is dealt.</li><li><b>Score.</b> A win scores your remaining health, plus the potion's value if it was your last card and you end on 20. A loss scores minus the strength of every monster left.</li></ul><p><b>Keys:</b> 1 to 4 pick a card, Enter acts, B bare hands, F flee, U undo.</p><p>Based on Scoundrel, designed by Zach Gage and Kurt Bieg (2011). Unofficial fan version.</p>${close}`);
+const stats=()=>{const r=[['Runs','n'],['Wins','w'],['Win rate',s=>s.n?Math.round(s.w/s.n*100)+'%':'–'],['Best score',s=>s.best??'–'],['Current streak','streak'],['Longest streak','top']],a=ST.normal||blank(),b=ST.hard||blank(),g=(s,f)=>typeof f=='string'?s[f]:f(s);open(`<h2 id="dt">Your record</h2><table><tr><th></th><th>Normal</th><th>Hard</th></tr>${r.map(([t,f])=>`<tr><td>${t}</td><td>${g(a,f)}</td><td>${g(b,f)}</td></tr>`).join('')}</table><p>Saved on this device only.</p>${close}`)};
+const end=()=>{const o=S.over;open(`<h2 id="dt">${o.win?'You cleared the dungeon':'The dungeon claims you'}</h2><p class="big">${String(o.score).replace('-','−')}</p><p>${o.win?(o.bonus?`20 health plus ${o.bonus} from your final potion.`:`You walk out with ${S.hp} health.`):`You fell in room ${S.rn}. Monsters worth ${o.rest} were still standing.`}${o.rec?' <b>New best score.</b>':''}</p>${modes}${close}`)};
+dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dlg.close();document.activeElement?.blur();if(b.dataset.m)start(b.dataset.m)});
+
+/* ---------- sound and input ---------- */
+let ac;function tone(f,t,type,to){if(!snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start();o.stop(n+t)}catch{}}
+const sndUI=()=>{$('bSnd').innerHTML=`<svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true">${P('currentColor','M1 7h4l6-6v18l-6-6H1z')+L('currentColor',2,snd?'M14 6c2 2 2 6 0 8M17 3c4 4 4 10 0 14':'M14 7l6 6M20 7l-6 6')}</svg>`;$('bSnd').setAttribute('aria-pressed',snd)};
+$('bSnd').onclick=()=>{snd=!snd;sndUI();save();tone(600,.1,'sine')};$('bNew').onclick=newDlg;$('bRules').onclick=rules;$('bStats').onclick=stats;
+$('room').onclick=e=>{const b=e.target.closest('.card');if(b)pick(+b.dataset.i)};
+const doAct={aGo:()=>act(),aBare:()=>act(true),aX(){sel=-1;draw();say('Choose a card.')},aRun:run,aUndo:undo,aEnd:end};
+$('btns').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)doAct[b.id]()};
+addEventListener('keydown',e=>{if(dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if('1234'.includes(k))pick(k-1);else if(k=='enter'&&sel>=0&&!e.target.closest('header,#btns')){e.preventDefault();act()}else if(k=='b'&&sel>=0&&kind(S.room[sel])=='m')act(true);else if(k=='f')run();else if(k=='u')undo();else if(k=='escape'&&sel>=0)doAct.aX()});
+let br='';for(let y=0;y<9;y++){br+=`M0 ${y*80}h1200`;for(let x=(y%2)*70;x<1200;x+=140)br+=`M${x} ${y*80}v80`}$('bricks').innerHTML=`<path d="${br}"/>`;
+const boot=d=>{const o=d?.S?d:store.get();ST=o.ST||{};snd=o.snd??true;sndUI();if(o.S?.room&&!o.S.over){S=o.S;draw(true);say('Welcome back. Your run was saved.')}else start(o.S?.mode||'normal')};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,ST,snd}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+
+<style>
+#siteHome{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 8px);z-index:2147482000;
+ width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(16,18,24,.55);color:#fff;
+ display:grid;place-items:center;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.8}
+#siteHome:hover,#siteHome:focus-visible{opacity:1}
+#siteHome svg{width:21px;height:21px}
+</style>
+<button id="siteHome" type="button" aria-label="מסך הבית" title="מסך הבית"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg></button>
+<script>
+(()=>{const b=document.getElementById('siteHome');
+ ['pointerdown','touchstart','mousedown'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+ b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+  location.href='/';});   // leaving the page fires the games' own save-on-exit handlers
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

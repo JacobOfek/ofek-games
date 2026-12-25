@@ -117,6 +117,14 @@
    "onSite": true,
    "icon": "/icons/lenses-192.png",
    "href": "/lenses/"
+  },
+  {
+   "id": "scoundrel",
+   "name": "Scoundrel",
+   "sub": "מבוך פנטזיה בקלפים · שחקן יחיד",
+   "onSite": true,
+   "icon": "/icons/scoundrel-192.png",
+   "href": "/scoundrel/"
   }
  ]
 }

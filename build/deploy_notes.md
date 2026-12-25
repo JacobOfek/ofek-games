@@ -5,7 +5,7 @@
    Then `python3 build/rebuild_all.py THAT_FOLDER` runs steps 3 and 4 for every game (including WOW Dungeons, single player, via build_wow.py).
 3. Games with family tables have their own scripts: build_breakout.py, build_blocks.py, build_snake.py, then add_home.py.
    Other games: `python3 build/port_game.py SOURCE ID "Name" THEME [corner]` (corner of the home button: tl/tr/bl/br).
-   Current corners: pulse-lanes tl, boom tl, wonders-dice tr, architects tr, puzzle tl.
+   Current corners: pulse-lanes tl, boom tl, wonders-dice tr, architects tr, puzzle tl, scoundrel tl (docked in its top bar).
    Puzzle: replace the "saving photos not available" notice (see deploy of 2026-10-18).
 4. Run `python3 build/safe_area.py` (keeps every game clear of the iPhone status bar and home indicator),
    then `python3 build/no_zoom.py` (no double-tap zoom, long-press magnifier/menu or pinch on iPhone/iPad).
