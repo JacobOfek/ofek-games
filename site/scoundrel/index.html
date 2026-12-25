@@ -21,6 +21,7 @@ h1,h2{font-family:"Grenze Gotisch",Grenze,serif;font-weight:800;line-height:1.05
 .red{background:#b5301f;box-shadow:inset 0 2px #df5a44,0 3px #4d0f08}.go{background:#4c7a35;box-shadow:inset 0 2px #74a857,0 3px #1b3110}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/ofek.js"></script>
 <link rel="manifest" href="/scoundrel/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/scoundrel-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -96,6 +97,8 @@ dialog{border:5px solid #8a6a3c;border-radius:16px;background:var(--bone);color:
 dialog::backdrop{background:#050a0ccc}dialog h2{font-size:38px;margin-bottom:8px}dialog p{margin:8px 0}dialog ul{margin:8px 0;padding-inline-start:20px}dialog li{margin:6px 0}
 dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}dialog .row button{flex:1 1 140px;color:#fff6e2}
 dialog table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid #2a1a1233;text-align:end}td:first-child,th:first-child{text-align:start}
+.me td{background:#f0b83c66;font-weight:700}.seg{display:flex;gap:8px;margin:12px 0}.seg button{flex:1;color:#fff6e2;opacity:.6}.seg [aria-pressed=true]{opacity:1;outline:3px solid #2a1a12}
+.fam td:nth-child(2),.fam th:nth-child(2){text-align:start;overflow-wrap:anywhere}
 .big{font:800 72px/1 "Grenze Gotisch",Grenze,serif;margin:4px 0}
 </style>
 <section id="hud"><div id="hp"><svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#e0442e" d="M20 35C5 24 1 17 1 11 1 1 15-2 20 8c5-10 19-7 19 3 0 6-4 13-19 24z"/><path fill="#ff8a72" d="M7 9c1-4 5-5 8-3-4 0-6 3-6 7z"/></svg><div class="grow"><div id="hpn"></div><div class="bar"><i id="hpb"></i></div></div></div><div id="wep"></div></section>
@@ -183,7 +186,7 @@ function run(){if(!canRun()||busy)return;S.deck.push(...S.room);S.room=[null,nul
 setTimeout(()=>{busy=false;draw(true);say('You slip away. Those four cards wait at the bottom of the deck.')},320)}
 function undo(){if(!hist.length||busy||S.over)return;S=JSON.parse(hist.pop());sel=-1;save();draw();say('Last move undone.')}
 function finish(win,bonus){const rest=[...S.deck,...cards()].filter(c=>kind(c)=='m').reduce((a,c)=>a+val(c),0),score=win?S.hp+bonus:-rest;S.over={win,score,bonus,rest};
-const s=ST[S.mode]??=blank();s.n++;if(win){s.w++;s.streak++;s.top=Math.max(s.top,s.streak)}else s.streak=0;S.over.rec=s.best===null||score>s.best;if(S.over.rec)s.best=score;hist=[];
+const s=ST[S.mode]??=blank();s.n++;if(win){s.w++;s.streak++;s.top=Math.max(s.top,s.streak)}else s.streak=0;S.over.rec=s.best===null||score>s.best;if(S.over.rec)s.best=score;hist=[];famScore(score,S.mode);
 win?[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle'),i*120)):tone(200,.7,'sawtooth',50)}
 
 /* ---------- drawing ---------- */
@@ -209,9 +212,37 @@ const close='<div class="row"><button class="btn" data-x>Close</button></div>';
 const modes=`<div class="row"><button class="btn go" data-m="normal">Play Normal</button><button class="btn red" data-m="hard">Play Hard</button></div>`;
 const newDlg=()=>open(`<h2 id="dt">New dungeon</h2><p><b>Normal:</b> a used weapon can hit monsters equal to or weaker than its last kill.</p><p><b>Hard:</b> only strictly weaker monsters.</p><p>A run in progress is dropped and not counted.</p>${modes}<div class="row"><button class="btn" data-x>Keep playing</button></div>`);
 const rules=()=>open(`<h2 id="dt">How to play</h2><p>Get through all 44 cards with at least 1 health.</p><ul><li><b>Rooms.</b> Clear three of the four cards in any order. The last one stays for the next room. In the final room, clear everything.</li><li><b>Monsters ♣ ♠.</b> Bare hands cost the monster's full value. A weapon takes its own value off the damage. J, Q, K, A are 11 to 14.</li><li><b>Weapons ♦.</b> A new one replaces the old. After a kill, it only works on monsters no stronger than that kill (Hard: strictly weaker).</li><li><b>Potions ♥.</b> Heal up to 20. Only the first in each room works.</li><li><b>Flee.</b> Only before touching a card, and never twice in a row. The cards go to the bottom of the deck.</li><li><b>Undo.</b> Works until the next room is dealt.</li><li><b>Score.</b> A win scores your remaining health, plus the potion's value if it was your last card and you end on 20. A loss scores minus the strength of every monster left.</li></ul><p><b>Keys:</b> 1 to 4 pick a card, Enter acts, B bare hands, F flee, U undo.</p><p>Based on Scoundrel, designed by Zach Gage and Kurt Bieg (2011). Unofficial fan version.</p>${close}`);
-const stats=()=>{const r=[['Runs','n'],['Wins','w'],['Win rate',s=>s.n?Math.round(s.w/s.n*100)+'%':'–'],['Best score',s=>s.best??'–'],['Current streak','streak'],['Longest streak','top']],a=ST.normal||blank(),b=ST.hard||blank(),g=(s,f)=>typeof f=='string'?s[f]:f(s);open(`<h2 id="dt">Your record</h2><table><tr><th></th><th>Normal</th><th>Hard</th></tr>${r.map(([t,f])=>`<tr><td>${t}</td><td>${g(a,f)}</td><td>${g(b,f)}</td></tr>`).join('')}</table><p>Saved on this device only.</p>${close}`)};
-const end=()=>{const o=S.over;open(`<h2 id="dt">${o.win?'You cleared the dungeon':'The dungeon claims you'}</h2><p class="big">${String(o.score).replace('-','−')}</p><p>${o.win?(o.bonus?`20 health plus ${o.bonus} from your final potion.`:`You walk out with ${S.hp} health.`):`You fell in room ${S.rn}. Monsters worth ${o.rest} were still standing.`}${o.rec?' <b>New best score.</b>':''}</p>${modes}${close}`)};
-dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dlg.close();document.activeElement?.blur();if(b.dataset.m)start(b.dataset.m)});
+const stats=()=>{const r=[['Runs','n'],['Wins','w'],['Win rate',s=>s.n?Math.round(s.w/s.n*100)+'%':'–'],['Best score',s=>s.best??'–'],['Current streak','streak'],['Longest streak','top']],a=ST.normal||blank(),b=ST.hard||blank(),g=(s,f)=>typeof f=='string'?s[f]:f(s);open(`<h2 id="dt">Your record</h2><table><tr><th></th><th>Normal</th><th>Hard</th></tr>${r.map(([t,f])=>`<tr><td>${t}</td><td>${g(a,f)}</td><td>${g(b,f)}</td></tr>`).join('')}</table><p>Saved on this device only.</p><div class="row"><button class="btn" data-f="${S.mode}">Family table</button></div>${close}`)};
+const end=()=>{const o=S.over;open(`<h2 id="dt">${o.win?'You cleared the dungeon':'The dungeon claims you'}</h2><p class="big">${String(o.score).replace('-','−')}</p><p>${o.win?(o.bonus?`20 health plus ${o.bonus} from your final potion.`:`You walk out with ${S.hp} health.`):`You fell in room ${S.rn}. Monsters worth ${o.rest} were still standing.`}${o.rec?' <b>New best score.</b>':''}</p><p id="famRow">${famRow()}</p>${modes}<div class="row"><button class="btn" data-f="${S.mode}">Family table</button></div>${close}`)};
+dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dlg.close();document.activeElement?.blur();FAM.view=null;if(b.dataset.m)start(b.dataset.m);if(b.dataset.f)famAct(b.dataset.f)});
+
+/* ---------- site only: family table, shared by all devices (login comes from /ofek.js) ---------- */
+const PEND='scoundrel-family-pending',FAM={on:false,last:null,msg:'',pend:[],busy:false};
+try{const a=JSON.parse(localStorage.getItem(PEND)||'[]');if(Array.isArray(a))FAM.pend=a}catch{}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const who=()=>window.OFEK?.player||null,num=n=>String(n).replace('-','−');
+const keep=()=>{try{localStorage.setItem(PEND,JSON.stringify(FAM.pend=FAM.pend.slice(-20)))}catch{}};
+const famRow=()=>FAM.msg?`<b>${FAM.msg}</b>`:FAM.on&&FAM.last&&!who()?'<button class="btn go" data-f="save" style="color:#fff6e2">Sign in to save this score</button>':'';
+const famShow=t=>{FAM.msg=t;const e=$('famRow');if(e)e.innerHTML=famRow()};
+function famScore(score,mode){const d=new Date(),p=n=>String(n).padStart(2,'0');FAM.msg='';
+FAM.last={table:mode,e:{id:d.getTime()+'-'+Math.random().toString(36).slice(2,8),score,d:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}};if(who())famQueue()}
+function famQueue(){if(!FAM.last||!who())return;FAM.pend.push({p:who(),...FAM.last});keep();FAM.msg='Saving to the family table…';famFlush()}
+async function famFlush(){if(FAM.busy||!FAM.on||!who())return;FAM.busy=true;
+for(;;){const q=FAM.pend.find(x=>x.p===who());if(!q)break;const drop=()=>{FAM.pend=FAM.pend.filter(x=>x!==q);keep()},mine=FAM.last?.e.id===q.e.id;
+try{const r=await OFEK.api('/api/tables?app=scoundrel',{method:'POST',quiet:true,body:{table:q.table,entries:[q.e]}});drop();
+const i=(r.entries||[]).findIndex(x=>x.id===q.e.id);if(mine)famShow(i<0?'Not in the family top 10 this time.':`Number ${i+1} in the family table.`)}
+catch(e){if(e.code===400){drop();continue}if(mine)famShow('No connection. The score will be sent later.');break}}
+FAM.busy=false}
+async function famOpen(m){const seg=`<h2 id="dt">Family table</h2><div class="seg">${['normal','hard'].map(k=>`<button class="btn ${k=='hard'?'red':'go'}" data-f="${k}" aria-pressed="${k==m}">${k=='hard'?'Hard':'Normal'}</button>`).join('')}</div>`,
+foot=`<div class="row"><button class="btn" data-f="login-${m}">${who()?'Player: '+esc(who()):'Sign in'}</button><button class="btn" data-x>Close</button></div>`;
+const tk=FAM.view={},show=h=>{if(FAM.view===tk&&dlg.open)open(seg+h+foot)};open(seg+'<p>Loading…</p>'+foot);
+let t;try{t=(await OFEK.api('/api/tables?app=scoundrel',{quiet:true})).tables||{}}catch(e){show(e.code===401||e.code===403?'<p>Sign in to see the family table.</p>':'<p>No connection right now.</p>');return}
+const a=t[m]||[];show(a.length?`<table class="fam"><tr><th></th><th>Player</th><th>Score</th><th>Date</th></tr>${a.map((x,i)=>`<tr${x.name===who()?' class="me"':''}><td>${i+1}</td><td><bdi>${esc(x.name)}</bdi></td><td>${num(+x.score)}</td><td>${esc((x.d||'').slice(8,10)+'/'+(x.d||'').slice(5,7))}</td></tr>`).join('')}</table><p>Best 10 runs from every device. Runs that ended in defeat have a score below zero.</p>`:'<p>No scores here yet. Be the first.</p>')}
+// the login screen cannot show above an open dialog, so the dialog is closed first (the click handler did that) and opened again after
+async function famAct(f){if(f=='save'){if(await OFEK.ensure())famQueue();if(S.over)end()}
+else if(f.startsWith('login-')){await OFEK.login({switch:true});famFlush();famOpen(f.slice(6))}else famOpen(f)}
+if(window.OFEK){OFEK.ready.then(ok=>{FAM.on=ok;famFlush();famShow(FAM.msg)});OFEK.onPlayer(()=>famFlush());
+addEventListener('online',()=>OFEK.online&&famFlush())}
 
 /* ---------- sound and input ---------- */
 let ac;function tone(f,t,type,to){if(!snd)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start();o.stop(n+t)}catch{}}

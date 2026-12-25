@@ -21,7 +21,7 @@
 // Tables are created / upgraded automatically on first use.
 
 const ADMIN_EMAIL_SHA256 = '7edb91764548c48ff5adc3a9505bf66c9c5a040f304c768679f75f1e72804c49';
-const APPS = ['breakout', 'blocks', 'snake', 'hub', 'wow'];
+const APPS = ['breakout', 'blocks', 'snake', 'hub', 'wow', 'scoundrel'];
 // games already on the site before the dashboard started recording which games it knew about
 const KNOWN_BEFORE_LIST = ['breakout', 'blocks', 'snake', 'pulse-lanes', 'boom', 'wonders-dice', 'architects', 'puzzle'];
 
@@ -400,7 +400,7 @@ async function api(req, env, url) {
       const old = row ? JSON.parse(row.data) : [];
       const have = new Set(old.map(x => String(x.id)));
       // only new results are added, and always under the logged-in player's name
-      const add = b.entries.map(cleanEntry).filter(x => x && !have.has(String(x.id))).map(x => ({ ...x, name: me.name }));
+      const add = b.entries.map(x => cleanEntry(x, app)).filter(x => x && !have.has(String(x.id))).map(x => ({ ...x, name: me.name }));
       const merged = mergeEntries(old, add);
       if (add.length)
         await db
@@ -414,8 +414,9 @@ async function api(req, env, url) {
 }
 
 // one row of a top-10 table; only known fields are kept
-function cleanEntry(x) {
-  if (!x || typeof x !== 'object' || typeof x.score !== 'number' || !(x.score >= 0 && x.score < 1e9)) return null;
+function cleanEntry(x, app) {
+  const min = app === 'scoundrel' ? -208 : 0, max = app === 'scoundrel' ? 31 : 1e9;   // Scoundrel: a lost run scores below zero, a win at most 30
+  if (!x || typeof x !== 'object' || typeof x.score !== 'number' || !(x.score >= min && x.score < max)) return null;
   const id = typeof x.id === 'number' || typeof x.id === 'string' ? String(x.id).slice(0, 40) : null;
   if (!id) return null;
   const e = { id: typeof x.id === 'number' ? x.id : id, score: Math.floor(x.score) };

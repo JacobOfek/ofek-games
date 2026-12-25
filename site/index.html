@@ -91,6 +91,8 @@ async function leaders(){
  OFEK.api('/api/tables?app=blocks',{quiet:true}).then(d=>{const c=(d.tables||{}).classic||[];lead('blocks',c[0]);}).catch(()=>{});
  OFEK.api('/api/tables?app=snake',{quiet:true}).then(d=>{const all=Object.values(d.tables||{}).flat().sort((x,y)=>y.score-x.score);
   lead('snake',all[0]);}).catch(()=>{});
+ OFEK.api('/api/tables?app=scoundrel',{quiet:true}).then(d=>{const all=Object.values(d.tables||{}).flat().filter(x=>x.score>0).sort((x,y)=>y.score-x.score);
+  lead('scoundrel',all[0]);}).catch(()=>{});
 }
 async function loadGames(){
  let cat=[];try{cat=(await (await fetch('/catalog.json',{cache:'no-store'})).json()).games||[];}catch(e){}

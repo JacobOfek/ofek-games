@@ -28,6 +28,7 @@ for pre, gid, name, theme, corner in [
         ('3700cf07', 'backgammon', 'שש בש', '#1a120c', 'tl'),
         ('35bdacc8', 'scoundrel', 'Scoundrel', '#101c20', 'tl')]:
     run('build/port_game.py', src(pre), gid, name, theme, corner)
+run('build/build_scoundrel.py')   # family table for the ported Scoundrel
 # puzzle: the photo collection lives in Claude, so explain what the site does instead
 p = 'site/puzzle/index.html'; s = open(p, encoding='utf-8').read()
 s, n = re.subn(r"(\$\('colNote'\)\.textContent=')[^']*(';return;\})",
