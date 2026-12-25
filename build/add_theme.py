@@ -26,7 +26,7 @@ LAYOUT = {
 }
 # pages whose title sits where the home and light/dark buttons float
 FIX = {'backgammon': '@media (orientation:landscape){.board{width:min(calc(100vw - 120px),calc((100dvh - 8px) * 1170 / 800))!important}#ofkTheme{left:calc(env(safe-area-inset-left,0px) + 8px)!important;top:calc(env(safe-area-inset-top,0px) + 56px)!important}}',
-       'scoundrel': 'header .ofk-docked{min-height:0!important}@media(max-width:560px){header h1{display:none}header .btn{flex:1}}',
+       'scoundrel': 'header .ofk-docked{min-height:0!important}html.ofk-inv .where,html.ofk-inv header .ofk-docked{color:#120c04!important;text-shadow:0 1px 3px #fff,0 0 2px #fff}@media(max-width:560px){header h1{display:none}header .btn{flex:1}}',
        'snake': 'header .stat b{white-space:nowrap}',
        'puzzle': '#setup{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}',
        'pulse-lanes': '#menu .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 64px)}.hudl{padding-left:96px}.etop{padding-left:calc(max(12px,env(safe-area-inset-left,0px)) + 100px)!important}'}
