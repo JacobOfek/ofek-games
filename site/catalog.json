@@ -111,14 +111,6 @@
    "href": "/backgammon/"
   },
   {
-   "id": "lenses",
-   "name": "עדשות",
-   "sub": "פיזיקה · מחשבון, איורים ונוסחאות",
-   "onSite": true,
-   "icon": "/icons/lenses-192.png",
-   "href": "/lenses/"
-  },
-  {
    "id": "scoundrel",
    "name": "Scoundrel",
    "sub": "מבוך פנטזיה בקלפים · שחקן יחיד",
