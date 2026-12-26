@@ -235,7 +235,7 @@ const THEMES={
   desert:{name:'Desert',wood:'#b8894f',bar:'#a3743d',felt:'#c9a066',p1:'#4b2d1a',p2:'#2a7c7a',metal:['#f4d48a','#c99a48','#8a6228'],tray:'#4a2e16',panel:'#3a2210',page:'#2b2014'},
   bordeaux:{name:'Bordeaux',wood:'#5c2a1b',bar:'#4a2015',felt:'#6d1f2c',p1:'#efe2c2',p2:'#b98d45',metal:['#f7dc8e','#d1a443','#8a6420'],tray:'#1e0d08',panel:'#1a0a06',page:'#1d0d0a'}
 };
-let SET={level:'medium',theme:'classic',sound:true};
+let SET={level:'medium',theme:'classic',sound:true,move:'tap'};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('bg-settings')||'{}'))}catch(e){}
 if(!THEMES[SET.theme])SET.theme='classic';
 function saveSet(){try{localStorage.setItem('bg-settings',JSON.stringify(SET))}catch(e){}}
@@ -260,7 +260,7 @@ document.addEventListener('pointerdown',()=>ac(),{passive:true});
 
 // ---------- state ----------
 const SAVE='bg-save-v2';
-let lastTap={},S=null,timer=null,autoT=null,busy=false,rolling=false,anim=null,flashMsg='',flashT=null;
+let drag=null,dropped=false,noClick=false,lastTap={},S=null,timer=null,autoT=null,busy=false,rolling=false,anim=null,flashMsg='',flashT=null;
 function fresh(mode,score){return{mode,pos:start(),turn:'w',phase:'opening',dice:[],rem:[],hist:[],sel:null,score:score||{w:0,b:0},open:null,last:[],result:null}}
 const isAI=()=>S&&S.mode==='ai'&&S.turn==='b';
 const nm=p=>S.mode==='ai'?(p==='w'?'You':'Computer'):(p==='w'?'White':'Black');
@@ -380,11 +380,12 @@ function finishGame(p,pts,kind){
   S.score[p]+=pts;S.phase='over';S.offer=null;S.result={p,pts,kind};S.hist=[];S.rem=[];busy=false;
   draw();setTimeout(showOver,700);
 }
-function execPath(path,delay,done){
-  busy=true;let i=0;
+function execPath(path,delay,done,drop=false){
+  busy=true;dropped=drop;let i=0;
   const next=()=>{
     if(!S||S.phase!=='move'){busy=false;return}
     if(doStep(path[i++]))return;
+    if(dropped)anim=null;
     draw();
     if(i<path.length)timer=setTimeout(next,delay);else{busy=false;draw();done&&done()}
   };
@@ -521,7 +522,7 @@ function draw(){
   for(let i=0;i<24;i++)if(dst.has(i))g+=`<path d="${tri(PX(i),TOP(i))}" fill="#f0c46a" opacity="${dst.get(i).length>1?.38:.55}"/>`;
   // points
   for(let i=0;i<24;i++){
-    const cx=PX(i),t=TOP(i),n=Math.abs(x.pts[i]),p=x.pts[i]>0?'w':'b',top=Math.min(n,5)-1;
+    const cx=PX(i),t=TOP(i),p=x.pts[i]>0?'w':'b',n=Math.abs(x.pts[i])-(drag&&drag.moved&&drag.src===i?1:0),top=Math.min(n,5)-1;
     for(let k=0;k<=top;k++){
       const cy=t?53+k*60:747-k*60;
       g+=checker(cx,cy,p,A&&A.to===i&&k===top?'mv':'');
@@ -533,7 +534,7 @@ function draw(){
     if(dst.has(i)){const k=p===S.turn?Math.min(n,4):0,cy=t?53+k*60:747-k*60;g+=`<circle cx="${cx}" cy="${cy}" r="15" fill="#f0c46a" stroke="#7a5420" stroke-width="2"/>${dst.get(i).length>1?`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#3a2410" font-family="Inter,sans-serif">${dst.get(i).length}</text>`:''}`}
   }
   // bar
-  for(const p of['w','b']){const n=x.bar[p],top=Math.min(n,4)-1;for(let k=0;k<=top;k++){const cy=p==='w'?330-k*62:470+k*62;g+=checker(590,cy,p,A&&A.to==='bar'&&A.p===p&&k===top?'mv':'');
+  for(const p of['w','b']){const n=x.bar[p]-(drag&&drag.moved&&drag.src==='bar'&&p===S.turn?1:0),top=Math.min(n,4)-1;for(let k=0;k<=top;k++){const cy=p==='w'?330-k*62:470+k*62;g+=checker(590,cy,p,A&&A.to==='bar'&&A.p===p&&k===top?'mv':'');
     if(k===top){if(n>4)g+=CNT(590,cy,n,p);if(p===S.turn&&S.sel==='bar')g+=RING(590,cy);else if(p===S.turn&&srcs.has('bar'))g+=DASH(590,cy)}}}
   // tray
   for(let k=0;k<x.off.b;k++)g+=`<g${A&&A.to==='off'&&A.p==='b'&&k===x.off.b-1?' id="mv"':''}><rect x="1068" y="${26+k*22}" width="64" height="18" rx="6" fill="#120d0a"/><rect x="1068" y="${26+k*22}" width="64" height="14" rx="6" fill="url(#gB)"/></g>`;
@@ -570,6 +571,7 @@ function draw(){
   fg.innerHTML=g;
   if(A){const el=document.getElementById('mv');if(el&&el.animate){try{el.animate([{transform:`translate(${A.dx}px,${A.dy}px)`},{transform:'translate(0,0)'}],{duration:240,easing:'cubic-bezier(.3,.7,.3,1)'})}catch(e){}}}
   if(!rolling)renderDice(false);
+  ghost();
   save();
 }
 
@@ -622,6 +624,7 @@ function showMenu(){
 <div class="sec"><span>Computer</span><div class="seg">${['easy','medium','hard'].map(l=>`<button data-lv="${l}" class="${SET.level===l?'on':''}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div></div>
 <div class="sec col"><span>Board</span><div class="sws">${sw}</div></div>
 ${canResign()?resignSec():''}
+<div class="sec"><span>Move checkers</span><div class="seg"><button data-mv="tap" class="${SET.move==='tap'?'on':''}">Tap</button><button data-mv="drag" class="${SET.move==='drag'?'on':''}">Drag</button></div></div>
 <div class="sec"><span>Sound</span><div class="seg"><button data-snd="1" class="${SET.sound?'on':''}">On</button><button data-snd="0" class="${SET.sound?'':'on'}">Off</button></div></div>
 ${inGame?'<div class="row" style="margin-top:12px"><button data-m="x" class="alt">Back to game</button></div>':''}`;
   ov.classList.add('on');
@@ -637,6 +640,8 @@ card.addEventListener('click',e=>{
   if(rs){resign(+rs.dataset.rs);return}
   if(of){answerOffer(of.dataset.of==='1');return}
   const l=e.target.closest('[data-lv]'),t=e.target.closest('[data-th]'),sn=e.target.closest('[data-snd]');
+  const mvb=e.target.closest('[data-mv]');
+  if(mvb){SET.move=mvb.dataset.mv;applyMoveMode();saveSet();showMenu();draw();return}
   if(l||t||sn){if(l)SET.level=l.dataset.lv;if(t){SET.theme=t.dataset.th;drawStatic()}if(sn){SET.sound=sn.dataset.snd==='1';if(SET.sound)SND.tick()}saveSet();showMenu();draw();return}
   const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='menu'){showMenu();return}
@@ -646,7 +651,50 @@ card.addEventListener('click',e=>{
   S=m==='again'?fresh(S.mode,S.score):fresh(m,S&&S.mode===m?S.score:{w:0,b:0});
   diceKey='';draw();
 });
-fg.addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(h)tap(h.dataset.h)});
+fg.addEventListener('click',e=>{if(noClick){noClick=false;return}const h=e.target.closest('[data-h]');if(h)tap(h.dataset.h)});
+// ---------- drag & drop moves ----------
+function svgPt(e){const p=fg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(fg.getScreenCTM().inverse())}
+function locAt(x,y){
+  if(x>=1045)return'off';
+  if(x>=560&&x<620)return'bar';
+  for(let i=0;i<24;i++)if(Math.abs(x-PX(i))<=35&&(TOP(i)?y<400:y>=400))return i;
+  return null;
+}
+function ghost(){
+  if(!drag||!drag.moved)return;
+  let el=document.getElementById('ghost');
+  if(!el){fg.insertAdjacentHTML('beforeend',`<path id="hov" fill="#fff" opacity="0" pointer-events="none"/><g id="ghost" pointer-events="none"><g transform="scale(1.12)">${checker(0,0,S.turn)}</g></g>`);el=document.getElementById('ghost')}
+  el.setAttribute('transform',`translate(${drag.x} ${drag.y-10})`);
+  const hv=document.getElementById('hov'),l=locAt(drag.x,drag.y);
+  if(l!==null&&drag.dst.has(l)){hv.setAttribute('d',l==='off'?`M1060 ${S.turn==='w'?404:20}h80v376h-80z`:tri(PX(l),TOP(l)));hv.setAttribute('opacity','.3')}else hv.setAttribute('opacity','0');
+}
+fg.addEventListener('pointerdown',e=>{
+  if(SET.move!=='drag'||!S||S.phase!=='move'||isAI()||busy||rolling)return;
+  const h=e.target.closest('[data-h]');if(!h)return;
+  const v=h.dataset.h,t=v==='bar'?'bar':+v;
+  if(Number.isNaN(t)||!legalNow().some(s=>s.from===t))return;
+  const p=svgPt(e);drag={src:t,x0:p.x,y0:p.y,x:p.x,y:p.y,moved:false,id:e.pointerId};
+  try{fg.setPointerCapture(e.pointerId)}catch(_){}
+});
+fg.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const p=svgPt(e);drag.x=p.x;drag.y=p.y;
+  if(!drag.moved&&Math.hypot(p.x-drag.x0,p.y-drag.y0)>12){drag.moved=true;S.sel=drag.src;drag.dst=reach(drag.src);SND.tick();draw()}
+  if(drag.moved){e.preventDefault();ghost()}
+});
+function endDrag(e,cancel){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(!d.moved)return;
+  noClick=true;setTimeout(()=>{noClick=false},400);
+  const l=cancel?null:locAt(d.x,d.y);
+  if(l!==null&&d.dst.has(l)){S.sel=null;lastTap={};execPath(d.dst.get(l),140,checkAuto,true)}
+  else{S.sel=null;draw()}
+}
+fg.addEventListener('pointerup',e=>endDrag(e,false));
+fg.addEventListener('pointercancel',e=>endDrag(e,true));
+function applyMoveMode(){fg.style.touchAction=SET.move==='drag'?'none':'manipulation'}
+applyMoveMode();
 document.getElementById('dice').addEventListener('click',e=>{if(e.target.closest('[data-roll="1"]'))roll()});
 document.addEventListener('keydown',e=>{
   if(!S||ov.classList.contains('on'))return;
